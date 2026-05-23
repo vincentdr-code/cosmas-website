@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<meta name="description" content="Cosmas Sentry — AI-powered defect detection for surgical instrument manufacturers. Two-stage YOLOv8 + Claude vision pipeline with built-in FDA QMSR audit trail."/>
+<meta name="description" content="Cosmas Damian — AI-powered defect detection for surgical instrument manufacturers. Two-stage YOLOv8 + Claude vision pipeline with built-in FDA QMSR audit trail."/>
 <title>Cosmas — AI Defect Detection for Surgical Instruments</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Mono:wght@300;400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -726,7 +726,7 @@ footer::before{
     <a href="#in-action" class="nav-link">See It Work</a>
     <a href="#contact" class="nav-link">Pilot</a>
     <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" class="nav-cta-pill" style="background:transparent;border:1px solid rgba(200,200,200,.22);color:var(--ch-mid);margin-right:6px">GitHub ↗</a>
-    <a href="https://cosmas-sentry.duckdns.org" target="_blank" class="nav-cta-pill">Open App →</a>
+    <a href="https://cosmas-damian.duckdns.org" target="_blank" class="nav-cta-pill">Open App →</a>
   </div>
 </nav>
 
@@ -755,7 +755,7 @@ footer::before{
         A <strong>five-step agentic inspection pipeline</strong> — two-stage YOLOv8 vision (custom-trained on 10,764 industrial metal defect images, mAP50 0.764), Claude AI reasoning, and a built-in QMSR audit trail. Live on AWS. Real inference. Real compliance.
       </p>
       <div class="hero-actions" id="hero-actions">
-        <a href="https://cosmas-sentry.duckdns.org" target="_blank" class="btn-gold magnetic">Open the Application →</a>
+        <a href="https://cosmas-damian.duckdns.org" target="_blank" class="btn-gold magnetic">Open the Application →</a>
         <a href="#in-action" class="btn-chrome magnetic">Watch It Work</a>
       </div>
     </div>
@@ -774,7 +774,7 @@ footer::before{
   <span style="opacity:.4">·</span>
   <span><strong style="color:var(--white)">10,764</strong> Training Images</span>
   <span style="opacity:.4">·</span>
-  <span><strong style="color:var(--white)">&lt;60s</strong> Per Inspection</span>
+  <span><strong style="color:var(--white)">~600ms</strong> Per Inspection</span>
   <span style="opacity:.4">·</span>
   <span><strong style="color:var(--white)">mAP50 0.764</strong> Defect Model</span>
   <span style="opacity:.4">·</span>
@@ -836,7 +836,7 @@ footer::before{
           <div class="problem-num">04</div>
           <div class="problem-text">
             <h4>Recall costs dwarf prevention costs</h4>
-            <p>A single major recall costs $600M on average. The all-in cost to deploy Cosmas Sentry on one line: $203K. The math is not complicated.</p>
+            <p>A single major recall costs $600M on average. The all-in cost to deploy Cosmas Damian on one line: $203K. The math is not complicated.</p>
           </div>
         </div>
       </div>
@@ -882,7 +882,7 @@ footer::before{
       <span class="pipe-icon">⚡</span>
       <div class="pipe-title">YOLOv8 Vision Scan</div>
       <div class="pipe-detail">Two-stage architecture: YOLOv8n classifies the instrument type (6 classes) first, then YOLOv8s runs surface defect detection. Stage 2 was custom-trained on 10,764 industrial metal images — cracks, corrosion, scratches, porosity. mAP50: 0.764.</div>
-      <div class="pipe-tech">YOLOV8N + YOLOV8S · 4 DEFECT CLASSES · mAP50 0.764</div>
+      <div class="pipe-tech">YOLOV8N + YOLOV8S · 5 DEFECT CLASSES · mAP50 0.764</div>
     </div>
     <div class="pipe-step">
       <span class="pipe-n">03</span>
@@ -953,7 +953,7 @@ footer::before{
 <!-- IN ACTION -->
 <section id="in-action">
   <div class="section-label reveal"><div class="section-label-line"></div>Live System</div>
-  <h2 class="stitle reveal reveal-d1">See <em>Sentry</em> work on a real inspection.</h2>
+  <h2 class="stitle reveal reveal-d1">See <em>Damian</em> work on a real inspection.</h2>
   <p class="sbody reveal reveal-d2">Inspection #60. A needle holder with corrosion. Five agent steps, 737ms analysis time. Claude cites 21 CFR 820.88(c), ISO 7153-1, ASTM A967. Verdict: <span style="color:var(--fail);font-weight:500">FAIL</span>. CRS: 192.5 HIGH. Recommended action: quarantine.</p>
 
   <div class="video-theater reveal reveal-d2">
@@ -961,8 +961,8 @@ footer::before{
       <div class="t-dot" style="background:#E05555"></div>
       <div class="t-dot" style="background:var(--gold)"></div>
       <div class="t-dot" style="background:var(--pass)"></div>
-      <span class="theater-title">Cosmas Sentry — Inspection Terminal</span>
-      <span class="theater-url">cosmas-sentry.duckdns.org</span>
+      <span class="theater-title">Cosmas Damian — Inspection Terminal</span>
+      <span class="theater-url">cosmas-damian.duckdns.org</span>
     </div>
     <video class="theater-video" autoplay muted loop playsinline>
       <source src="cosmas-demo-cropped.mp4" type="video/mp4">
@@ -976,7 +976,7 @@ footer::before{
   </div>
 
   <div class="video-ctas reveal reveal-d3">
-    <a href="https://cosmas-sentry.duckdns.org" target="_blank" class="btn-gold magnetic">Run Your Own Inspection →</a>
+    <a href="https://cosmas-damian.duckdns.org" target="_blank" class="btn-gold magnetic">Run Your Own Inspection →</a>
     <a href="#demo" class="btn-chrome magnetic">Try the Simulation</a>
   </div>
 </section>
@@ -985,7 +985,7 @@ footer::before{
 <section id="demo">
   <div class="section-label reveal"><div class="section-label-line"></div>Interactive Demo</div>
   <h2 class="stitle reveal reveal-d1">Upload an image. <em>See the pipeline.</em></h2>
-  <p class="sbody reveal reveal-d2">This simulation walks through the inspection flow. To run real inference against the live model, <a href="https://cosmas-sentry.duckdns.org" target="_blank" style="color:var(--gold)">open the application</a>.</p>
+  <p class="sbody reveal reveal-d2">This simulation walks through the inspection flow. To run real inference against the live model, <a href="https://cosmas-damian.duckdns.org" target="_blank" style="color:var(--gold)">open the application</a>.</p>
 
   <div class="demo-layout">
     <div class="demo-terminal reveal reveal-d1">
@@ -1050,7 +1050,7 @@ footer::before{
         <p class="info-p"><strong style="color:var(--ch-hi)">Stage 1 — Instrument Classifier:</strong> YOLOv8n fine-tuned on real surgical instrument imagery. Identifies 6 instrument types before defect analysis begins.</p>
         <p class="info-p" style="margin-top:8px"><strong style="color:var(--ch-hi)">Stage 2 — Defect Detector:</strong> YOLOv8s custom-trained on 10,764 industrial metal surface images (NEU Surface Defect, Rust Corrosion, NEU Steel Kaggle, Synthetic Industrial). Trained 77 epochs, converged at epoch 57 via early stopping. <strong>mAP50: 0.764.</strong></p>
         <p class="info-p" style="margin-top:8px"><strong style="color:var(--ch-hi)">Reasoning Layer:</strong> Claude Sonnet 4 receives YOLO detections, regulatory context, and risk inputs — and produces a written inspection rationale per run. Confidence scores are always displayed. This system augments human judgment; it does not replace it.</p>
-        <p class="info-p" style="margin-top:10px"><a href="https://cosmas-sentry.duckdns.org" target="_blank">Run real inference →</a></p>
+        <p class="info-p" style="margin-top:10px"><a href="https://cosmas-damian.duckdns.org" target="_blank">Run real inference →</a></p>
       </div>
     </div>
   </div>
@@ -1060,7 +1060,7 @@ footer::before{
       <h4>Ready to see the real thing?</h4>
       <p>Full application live on AWS. Login, upload, and watch the five-step pipeline generate a real QMSR-compliant inspection report.</p>
     </div>
-    <a href="https://cosmas-sentry.duckdns.org" target="_blank" class="btn-gold magnetic">Open Cosmas Sentry →</a>
+    <a href="https://cosmas-damian.duckdns.org" target="_blank" class="btn-gold magnetic">Open Cosmas Damian →</a>
   </div>
 </section>
 
@@ -1071,10 +1071,10 @@ footer::before{
   <div class="contact-layout">
     <div class="reveal reveal-d1">
       <h3>The 30-day pilot offer</h3>
-      <p>Install Cosmas Sentry on a single production line. Run it in parallel with your existing QC process for 30 days. At the end, you have a side-by-side defect escape rate comparison, a complete QMSR audit trail, and a clear decision in front of you.</p>
+      <p>Install Cosmas Damian on a single production line. Run it in parallel with your existing QC process for 30 days. At the end, you have a side-by-side defect escape rate comparison, a complete QMSR audit trail, and a clear decision in front of you.</p>
       <p>No long-term commitment. No cloud connection required for the enterprise product.</p>
       <div class="check-list">
-        <div class="check-item">Parallel run — Sentry alongside your current inspection process</div>
+        <div class="check-item">Parallel run — Damian alongside your current inspection process</div>
         <div class="check-item">Full 21 CFR Part 820 audit trail from day one</div>
         <div class="check-item">30-day side-by-side defect escape rate comparison</div>
         <div class="check-item">All-in hardware cost: $203K at midpoint across configurations</div>
@@ -1142,7 +1142,7 @@ footer::before{
     <div>SIC 3841 · Surgical and Medical Instruments</div>
     <div>The Catholic University of America · CUA AI Competition 2026</div>
     <div><a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" style="color:var(--gold)">GitHub: cosmas-surgical-qc ↗</a></div>
-    <div><a href="https://cosmas-sentry.duckdns.org" target="_blank" style="color:var(--ch-mid)">Live App: cosmas-sentry.duckdns.org ↗</a></div>
+    <div><a href="https://cosmas-damian.duckdns.org" target="_blank" style="color:var(--ch-mid)">Live App: cosmas-damian.duckdns.org ↗</a></div>
     <div><a href="mailto:vincentdr@cua.edu">vincentdr@cua.edu</a></div>
     <div style="font-size:9px;margin-top:2px">© 2026 Cosmas. All rights reserved.</div>
   </div>
@@ -1400,7 +1400,7 @@ function resetDemo(){
     if(phase === 0) {
       // Idle — show standby
       ctx.fillStyle = 'rgba(180,180,180,0.3)';
-      ctx.fillText('◈  COSMAS SENTRY  ·  AWAITING INPUT', 16, mid);
+      ctx.fillText('◈  COSMAS DAMIAN  ·  AWAITING INPUT', 16, mid);
     } else if(phase === 1) {
       // Scanning
       const pct = Math.floor(scanFrac * 100);
