@@ -1,91 +1,92 @@
-# COSMAS — AI Defect Detection for Surgical Instruments
+# Cosmas — Marketing Site
 
-**Marketing site:** https://cosmas-website.vercel.app  
-**Live application:** https://cosmas-sentry.duckdns.org  
+**Live site:** https://cosmas-website.vercel.app
+**Application:** https://cosmas-damian.duckdns.org
 **Main repo:** https://github.com/vincentdr-code/cosmas-surgical-qc
 
----
-
-## What This Is
-
-This is the marketing and landing site for **COSMAS SENTRY**, an AI-powered quality-control system for surgical instrument manufacturing (SIC 3841). The site explains the product, the business case, and links directly to the live inspection demo.
-
-Built for the **CUA AI Vibe Coding Competition** (deadline: June 13, 2026).
+Built for the CUA AI Vibe Coding Competition 2026.
 
 ---
 
-## What COSMAS SENTRY Does
+## On the Names
 
-A QC inspector uploads a photo of a surgical instrument. The system runs it through a five-step autonomous AI agent pipeline — YOLOv8 computer vision + Claude tool-use reasoning — and returns:
+**Cosmas and Damian** were twin brothers, physicians, and early Christian martyrs executed during the Diocletianic Persecution around 287 AD. They practiced medicine without charge — earning the Greek title *Anargyroi*, meaning "the unmercenaries." They are the patron saints of physicians, surgeons, and pharmacists in both the Catholic and Eastern Orthodox traditions, depicted in Byzantine iconography holding medical instruments. Their feast day is September 26 in the Roman Rite.
+
+The naming is intentional. This project is built at the Catholic University of America and addresses a quality problem in surgical instrument manufacturing. The company is **Cosmas**. The application is **DAMIAN**.
+
+There is a second reason: the name grounds the project in something real. Cosmas and Damian treated patients who had no other recourse, without payment, without recognition. A defective surgical instrument reaching an operating room is a failure of the system that was supposed to protect the patient. This project exists to make that failure less likely.
+
+---
+
+## What DAMIAN Does
+
+A QC inspector uploads a photo of a surgical instrument. DAMIAN runs it through a five-step autonomous AI agent pipeline — two-stage YOLOv8 computer vision followed by a Claude tool-use reasoning loop — and returns:
 
 - PASS / FAIL / FLAGGED verdict with confidence score
 - Composite Risk Score (FMEA-based, grounded in FDA MAUDE recall data)
-- Regulatory citation (FDA 21 CFR Part 820, ISO 7153-1, ASTM F899)
+- Regulatory citation (FDA 21 CFR Part 820, ISO 14971, ASTM F899)
 - Cost-based decision recommendation
-- Immutable audit log entry (Device History Record)
+- Immutable audit log entry (Device History Record per 21 CFR 820.184)
 
-All in under 60 seconds. All deployed live on AWS EC2.
+All in under 60 seconds. Deployed live on AWS EC2 (Free Tier).
 
 ---
 
 ## Site Structure
 
-Single-file HTML site (`index.html`, ~1,500 lines). Deployed via Vercel on push to `main`.
+Single-file HTML site (`index.html`). Deployed via Vercel on push to `main`.
 
 Sections:
-- **Hero** — chrome scan animation, headline, "Launch Demo" CTA
+- **Hero** — chrome scan animation, headline, CTA
 - **What It Does** — three-column feature cards
 - **The Problem** — market size, manual inspection cost, FDA failure risk
-- **See It Work** — embedded demo video (inspection #60, FAIL verdict, CRS 192.5)
+- **See It Work** — embedded demo video (live inspection, FAIL verdict)
 - **How It Works** — five-step pipeline explainer
 - **The Numbers** — ROI: $0.14/unit savings, $16,800/yr at 10k inspections/month
 - **Competitors** — Landing AI Vision, Instrumental AI, Cognex, MTI — positioning
 - **Tech Stack** — architecture overview
-- **Contact** — Formspree form → vincentdr@cua.edu
+- **Contact** — Formspree form routed to vincentdr@cua.edu
 
 ---
 
-## Design System — Discomorphism
+## Design System
 
-Custom CSS design system (no framework):
-- **Palette:** `#080808` base · chrome text gradients · gold `#C9963E` accent
-- **Texture:** Facet grid overlay (`repeating-linear-gradient`) — disco ball chrome surface
-- **Animation:** Canvas hero scan, custom cursor (dot + ring), scroll-triggered fade-ins
-- **Font:** Jost (Google Fonts), fallback system-sans
-- **Status:** PASS `#4CAF82` · FAIL `#E05555`
+Custom CSS, no framework. Design language: discomorphism — chrome palette, mirror-tile facet textures, metallic gradients. Chosen to match the precision manufacturing context (surgical-grade stainless steel is chrome).
+
+- **Palette:** `#080808` base, chrome gradient text, gold `#C9963E` accent
+- **Texture:** repeating-linear-gradient facet overlay simulating mirror tiles
+- **Animation:** canvas hero scan surface, custom cursor, scroll-triggered fade-ins
+- **Font:** Jost (Google Fonts)
+- **Status colors:** PASS `#4CAF82`, FAIL `#E05555`
 
 ---
 
 ## Deployment
 
-The site deploys automatically when `main` is updated on GitHub (Vercel CI).
-
-To deploy manually from the Cosmas workspace:
+Vercel auto-deploys on every push to `main`. To deploy from the Cosmas workspace:
 
 ```powershell
-# From PowerShell — updates cosmas-website repo and triggers Vercel deploy
+cd "C:\Users\danie\OneDrive\Documents\Claude\Projects\Cosmas"
 .\deploy_website.ps1
 ```
 
-The script copies `index.html` from the Cosmas workspace into the local `cosmas-website` git repo, commits with an appropriate message, and pushes. Vercel detects the push and deploys within ~30 seconds.
+The script copies `index.html` from the Cosmas workspace into the local `cosmas-website` git repo, commits, and pushes. Vercel deploys within 30-60 seconds.
 
 ---
 
 ## Competition Context
 
-**Competition:** CUA AI Vibe Coding Competition  
-**Student:** Daniel Vincent · vincentdr@cua.edu  
-**Deadline:** June 13, 2026  
-**Main application repo:** [cosmas-surgical-qc](https://github.com/vincentdr-code/cosmas-surgical-qc) (65+ commits)
+**Competition:** CUA AI Vibe Coding Competition
+**Student:** Daniel Vincent, vincentdr@cua.edu
+**Deadline:** June 13, 2026
+**Main repo:** [cosmas-surgical-qc](https://github.com/vincentdr-code/cosmas-surgical-qc) (75+ commits)
 
 The question this project answers: **How can AI-powered defect detection in surgical instrument manufacturing reduce quality-control costs while improving patient safety and maintaining FDA compliance?**
 
 ---
 
-## Demo Credentials
+## Demo Access
 
-| URL | Username | Password |
-|-----|----------|----------|
-| https://cosmas-sentry.duckdns.org | admin@cosmas-sentry.com | Z7%Gui56 |
+Live at https://cosmas-damian.duckdns.org
 
-The demo account has 60+ real inspection records. Upload any surgical instrument image or use the built-in one-click sample presets (Clean Surface, Crack, Corrosion, Scratch, Porosity).
+Demo credentials available on request. The account has 75+ real inspection records. Upload any surgical instrument image or use the one-click sample presets (Clean Surface, Crack, Corrosion, Scratch, Porosity).
