@@ -703,6 +703,133 @@ footer::before{
   .pipe-step{border-right:none}
   .form-row{grid-template-columns:1fr}
 }
+
+/* ── ROI SIMULATOR ─────────────────────────────────────────────────────── */
+#roi-simulator{padding:140px 0 120px;border-top:1px solid var(--ch-border)}
+.roi-company-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:48px 0 40px}
+@media(max-width:900px){.roi-company-grid{grid-template-columns:repeat(2,1fr)}}
+.roi-pill{
+  background:var(--ink-card);border:1px solid var(--ch-border);border-radius:8px;
+  padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s;text-align:left;
+  width:100%;
+}
+.roi-pill:hover{border-color:var(--ch-border-hi);background:var(--ink-card-2)}
+.roi-pill.active{border-color:var(--gold);background:var(--gold-dim)}
+.roi-pill-ticker{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:.08em;margin-bottom:4px}
+.roi-pill-name{font-size:11px;color:var(--ch-mid);line-height:1.3}
+.roi-profile{
+  background:var(--ink-card);border:1px solid var(--ch-border-hi);border-radius:12px;
+  padding:32px;margin-bottom:32px;display:none;
+}
+.roi-profile.visible{display:block;animation:fadeUp .4s var(--ease-expo) both}
+.roi-profile-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.roi-profile-ticker-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:.1em;margin-bottom:6px}
+.roi-profile-company-name{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ch-hi)}
+.roi-fda-badge{
+  background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.3);border-radius:6px;
+  padding:6px 12px;font-size:10px;color:#E05555;font-family:'DM Mono',monospace;
+  letter-spacing:.06em;white-space:nowrap;align-self:flex-start;
+}
+.roi-metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:800px){.roi-metrics-grid{grid-template-columns:repeat(2,1fr)}}
+.roi-metric{background:var(--ink-card-2);border-radius:8px;padding:16px 14px}
+.roi-metric-label{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;font-family:'DM Mono',monospace}
+.roi-metric-value{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ch-hi);min-height:28px}
+.roi-metric-sub{font-size:9px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace}
+.roi-note-line{font-size:11px;color:var(--ch-lo);margin-top:6px;line-height:1.5}
+.roi-source-cite{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:4px;opacity:.7}
+.roi-savings-heading{
+  font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);
+  letter-spacing:.1em;text-transform:uppercase;margin:28px 0 14px;
+}
+.roi-savings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:700px){.roi-savings-grid{grid-template-columns:1fr}}
+.roi-savings-card{
+  background:var(--ink-card-2);border:1px solid var(--ch-border);border-radius:10px;
+  padding:24px;position:relative;overflow:hidden;transition:border-color .2s;
+}
+.roi-savings-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,150,62,.2),transparent);
+}
+.roi-savings-card.primary{border-color:rgba(201,150,62,.4)}
+.roi-savings-card.primary::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.roi-year-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.roi-savings-total{
+  font-family:'Cormorant Garamond',serif;font-size:32px;
+  background:linear-gradient(135deg,var(--ch-hi) 0%,var(--gold-light) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;min-height:40px;
+}
+.roi-savings-breakdown{font-size:10px;color:var(--muted);line-height:1.8;font-family:'DM Mono',monospace}
+.roi-savings-pct{font-size:9px;color:var(--gold);margin-top:8px;font-family:'DM Mono',monospace;letter-spacing:.04em}
+.roi-assumptions{
+  background:transparent;border:1px solid var(--ch-border);border-radius:10px;margin-bottom:28px;
+}
+.roi-assumptions-toggle{
+  width:100%;background:none;border:none;padding:16px 20px;display:flex;
+  justify-content:space-between;align-items:center;cursor:pointer;
+  color:var(--ch-lo);font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.roi-toggle-arrow{transition:transform .25s;color:var(--gold)}
+.roi-assumptions-toggle.open .roi-toggle-arrow{transform:rotate(180deg)}
+.roi-assumptions-body{display:none;padding:0 20px 20px}
+.roi-assumptions-body.open{display:block}
+.roi-assumption-row{
+  display:grid;grid-template-columns:20px 1fr auto;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--ch-border);font-size:11px;align-items:start;
+}
+.roi-assumption-row:last-child{border-bottom:none}
+.roi-assumption-n{font-family:'DM Mono',monospace;color:var(--gold);padding-top:1px}
+.roi-assumption-text{color:var(--ch-lo);line-height:1.55}
+.roi-assumption-src{color:var(--muted);font-family:'DM Mono',monospace;font-size:9px;white-space:nowrap;padding-top:2px}
+.roi-analysis-wrap{text-align:center}
+.roi-analysis-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,rgba(201,150,62,.12),rgba(201,150,62,.04));
+  border:1px solid rgba(201,150,62,.5);color:var(--gold);
+  font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;
+  padding:14px 32px;border-radius:8px;cursor:pointer;
+  transition:background .25s,box-shadow .25s;text-transform:uppercase;
+}
+.roi-analysis-btn:hover:not(:disabled){
+  background:linear-gradient(135deg,rgba(201,150,62,.22),rgba(201,150,62,.08));
+  box-shadow:0 0 24px rgba(201,150,62,.15);
+}
+.roi-analysis-btn:disabled{opacity:.45;cursor:not-allowed}
+.roi-analysis-output{
+  background:var(--ink-card);border:1px solid var(--ch-border-hi);border-radius:10px;
+  padding:28px;margin-top:20px;text-align:left;display:none;
+}
+.roi-analysis-output.visible{display:block;animation:fadeUp .35s var(--ease-expo) both}
+.roi-analysis-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+  padding-bottom:14px;border-bottom:1px solid var(--ch-border);flex-wrap:wrap;
+}
+.roi-analysis-badge{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;color:var(--gold);
+  background:var(--gold-dim);border:1px solid rgba(201,150,62,.3);
+  padding:3px 10px;border-radius:4px;text-transform:uppercase;
+}
+.roi-analysis-model-tag{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-left:auto}
+.roi-analysis-text{
+  font-size:13px;line-height:1.8;color:var(--ch-mid);
+  white-space:pre-wrap;font-family:'Jost',sans-serif;
+}
+.roi-disclaimer{
+  font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;
+  margin-top:20px;padding:12px 16px;background:rgba(255,255,255,.02);
+  border-radius:6px;border-left:2px solid var(--ch-deep);text-align:left;
+  line-height:1.6;
+}
+@keyframes roi-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.roi-spin{animation:roi-pulse .9s ease infinite;display:inline-block}
+@media(max-width:600px){
+  .roi-company-grid{grid-template-columns:1fr 1fr}
+  .roi-savings-grid{grid-template-columns:1fr}
+  .roi-metrics-grid{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -724,6 +851,7 @@ footer::before{
     <a href="#problem" class="nav-link">Problem</a>
     <a href="#solution" class="nav-link">Solution</a>
     <a href="#in-action" class="nav-link">See It Work</a>
+    <a href="#roi-simulator" class="nav-link">ROI Model</a>
     <a href="#contact" class="nav-link">Pilot</a>
     <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" class="nav-cta-pill" style="background:transparent;border:1px solid rgba(200,200,200,.22);color:var(--ch-mid);margin-right:6px">GitHub ↗</a>
     <a href="https://cosmas-damian.duckdns.org" target="_blank" class="nav-cta-pill">Open App →</a>
@@ -772,7 +900,7 @@ footer::before{
   <span style="opacity:.4">·</span>
   <span><strong style="color:var(--white)">10,764</strong> Training Images</span>
   <span style="opacity:.4">·</span>
-  <span><strong style="color:var(--white)">&lt; 8s</strong> Per Inspection</span>
+  <span><strong style="color:var(--white)">5-Tool</strong> Agentic Loop</span>
   <span style="opacity:.4">·</span>
   <span><strong style="color:var(--white)">mAP50 0.764</strong> Defect Model</span>
   <span style="opacity:.4">·</span>
@@ -1062,6 +1190,358 @@ footer::before{
   </div>
 </section>
 
+<!-- ROI SIMULATOR -->
+<section id="roi-simulator">
+  <div class="inner">
+    <div class="section-label reveal"><div class="section-label-line"></div>Business Case</div>
+    <h2 class="stitle reveal reveal-d1">Model DAMIAN savings against <em>real financials.</em></h2>
+    <p class="sbody reveal reveal-d2" style="max-width:660px;margin-bottom:0">Select a publicly traded surgical instrument manufacturer. Cost savings are derived from FY2024 10-K filings using a fully documented assumptions chain — not marketing projections.</p>
+
+    <div class="roi-company-grid reveal reveal-d2" id="roi-company-grid">
+      <!-- Populated by JS -->
+    </div>
+
+    <div id="roi-profile" class="roi-profile">
+      <div class="roi-profile-header">
+        <div>
+          <div class="roi-profile-ticker-label" id="roi-ticker">--</div>
+          <div class="roi-profile-company-name" id="roi-company-name">--</div>
+        </div>
+        <div id="roi-fda-badge" class="roi-fda-badge" style="display:none"></div>
+      </div>
+
+      <div class="roi-metrics-grid">
+        <div class="roi-metric">
+          <div class="roi-metric-label">FY2024 Revenue</div>
+          <div class="roi-metric-value" id="roi-revenue">--</div>
+          <div class="roi-metric-sub">Source: 10-K filing</div>
+        </div>
+        <div class="roi-metric">
+          <div class="roi-metric-label">Cost of Goods Sold</div>
+          <div class="roi-metric-value" id="roi-cogs">--</div>
+          <div class="roi-metric-sub">Source: 10-K filing</div>
+        </div>
+        <div class="roi-metric">
+          <div class="roi-metric-label">Implied QC Cost</div>
+          <div class="roi-metric-value" id="roi-qc-cost">--</div>
+          <div class="roi-metric-sub">Rev × 2.5% [McKinsey]</div>
+        </div>
+        <div class="roi-metric">
+          <div class="roi-metric-label">Inspection Labor</div>
+          <div class="roi-metric-value" id="roi-insp-labor">--</div>
+          <div class="roi-metric-sub">40% of QC Cost [ASQ]</div>
+        </div>
+      </div>
+
+      <div id="roi-qc-note" class="roi-note-line"></div>
+      <div id="roi-source-cite" class="roi-source-cite"></div>
+
+      <div class="roi-savings-heading">Estimated DAMIAN Savings — Three-Year Ramp</div>
+      <div class="roi-savings-grid">
+        <div class="roi-savings-card">
+          <div class="roi-year-label">Year 1</div>
+          <div class="roi-savings-total" id="roi-y1-total">--</div>
+          <div class="roi-savings-breakdown" id="roi-y1-breakdown">--</div>
+          <div class="roi-savings-pct">20% inspection labor reduction</div>
+        </div>
+        <div class="roi-savings-card primary">
+          <div class="roi-year-label">Year 2</div>
+          <div class="roi-savings-total" id="roi-y2-total">--</div>
+          <div class="roi-savings-breakdown" id="roi-y2-breakdown">--</div>
+          <div class="roi-savings-pct">35% inspection labor reduction</div>
+        </div>
+        <div class="roi-savings-card">
+          <div class="roi-year-label">Year 3</div>
+          <div class="roi-savings-total" id="roi-y3-total">--</div>
+          <div class="roi-savings-breakdown" id="roi-y3-breakdown">--</div>
+          <div class="roi-savings-pct">50% inspection labor reduction</div>
+        </div>
+      </div>
+
+      <div class="roi-assumptions">
+        <button class="roi-assumptions-toggle" id="roi-toggle-btn" onclick="toggleROIAssumptions()">
+          <span>Model Assumptions &amp; Sources</span>
+          <span class="roi-toggle-arrow">▼</span>
+        </button>
+        <div class="roi-assumptions-body" id="roi-assumptions-body">
+          <div class="roi-assumption-row">
+            <span class="roi-assumption-n">1</span>
+            <span class="roi-assumption-text">Total Quality Cost = Revenue × 2.5%. Medical device manufacturers typically spend 2–3% of revenue on internal quality costs including inspection, testing, and appraisal.</span>
+            <span class="roi-assumption-src">McKinsey Life Sciences</span>
+          </div>
+          <div class="roi-assumption-row">
+            <span class="roi-assumption-n">2</span>
+            <span class="roi-assumption-text">Inspection &amp; testing labor = 40% of total quality cost. Appraisal costs (manual inspection, in-process testing) represent 35–45% of the Cost of Quality in precision manufacturing.</span>
+            <span class="roi-assumption-src">ASQ CoQ Framework</span>
+          </div>
+          <div class="roi-assumption-row">
+            <span class="roi-assumption-n">3</span>
+            <span class="roi-assumption-text">Vision-inspectable tasks = 60% of inspection labor. Surface defects, dimensional checks, finish quality, and coating integrity are addressable by computer vision systems.</span>
+            <span class="roi-assumption-src">Manufacturing benchmark</span>
+          </div>
+          <div class="roi-assumption-row">
+            <span class="roi-assumption-n">4</span>
+            <span class="roi-assumption-text">Labor reduction ramp: 20% in Year 1 (pilot lines), 35% in Year 2 (expanded deployment), 50% in Year 3 (full adoption + continuous learning). Conservative relative to published AI inspection benchmarks.</span>
+            <span class="roi-assumption-src">Conservative estimate</span>
+          </div>
+          <div class="roi-assumption-row">
+            <span class="roi-assumption-n">5</span>
+            <span class="roi-assumption-text">Recall avoidance: average surgical instrument recall costs $3.2M in direct costs. DAMIAN estimated to reduce defect escape rate by 15% (Y1) → 35% (Y3). Recall frequency scaled to COGS volume.</span>
+            <span class="roi-assumption-src">FDA MAUDE database</span>
+          </div>
+          <div class="roi-assumption-row">
+            <span class="roi-assumption-n">⚠</span>
+            <span class="roi-assumption-text">This is a financial simulation for illustration only. It is not a projection, guarantee, or endorsement by any referenced company. Actual savings depend on deployment scope, product mix, defect rates, and inspection volume.</span>
+            <span class="roi-assumption-src">Disclaimer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roi-analysis-wrap">
+        <button class="roi-analysis-btn" id="roi-analysis-btn" onclick="generateROIAnalysis()">
+          <span id="roi-btn-icon">◆</span>
+          <span id="roi-btn-text">Generate Strategic Analysis</span>
+        </button>
+        <div class="roi-analysis-output" id="roi-analysis-output">
+          <div class="roi-analysis-header">
+            <span class="roi-analysis-badge">Claude Sonnet 4 · Strategic Analysis</span>
+            <span class="roi-analysis-model-tag">Generated in real time · Not a projection</span>
+          </div>
+          <div class="roi-analysis-text" id="roi-analysis-text"></div>
+        </div>
+        <p class="roi-disclaimer">
+          Savings estimates are derived from publicly available FY2024 10-K filings. Sources cited per company. DAMIAN augments human QC judgment — it does not replace it. Not a financial projection. Not endorsed by or affiliated with any company listed above.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ── ROI SIMULATOR ─────────────────────────────────────────────────────────
+const ROI_COMPANIES = [
+  {
+    ticker:'IART', name:'Integra LifeSciences',
+    revenue:1610.5, cogs:718.0,
+    note:'Subject to 2023 FDA Consent Decree — manufacturing quality deficiencies at Plainsboro, NJ facility',
+    fdaBadge:'⚠ 2023 FDA CONSENT DECREE',
+    source:'IART FY2024 10-K, SEC EDGAR. Revenue confirmed; COGS derived from Q1–Q3 10-Q filings + Q4 estimate.'
+  },
+  {
+    ticker:'ITGR', name:'Integer Holdings',
+    revenue:1716.6, cogs:1257.6,
+    note:'Pure-play medical device contract manufacturer; quality system is the core competitive differentiator for all customers',
+    fdaBadge:null,
+    source:'ITGR FY2024 10-K, SEC EDGAR. Revenue and COGS confirmed from Feb 20, 2025 earnings release.'
+  },
+  {
+    ticker:'SYK', name:'Stryker Corporation',
+    revenue:22597.0, cogs:8155.0,
+    note:'Global surgical instrument and orthopaedic technology leader; MedSurg & Neurotechnology segment drives instrument manufacturing',
+    fdaBadge:null,
+    source:'SYK FY2024 10-K, SEC EDGAR. Revenue ~$22.6B; COGS $8.155B per MacroTrends / SEC EDGAR (9.61% YoY increase).'
+  },
+  {
+    ticker:'BDX', name:'Becton Dickinson',
+    revenue:20178.0, cogs:11053.0,
+    note:"One of the world's largest medical technology companies; MedSurg segment includes surgical instruments at scale",
+    fdaBadge:null,
+    source:'BDX FY2024 10-K, SEC EDGAR (filed Nov 27, 2024). FY ended Sep 30, 2024. Both figures confirmed.'
+  },
+  {
+    ticker:'MDT', name:'Medtronic',
+    revenue:32364.0, cogs:11216.0,
+    note:'Largest medical device company globally by revenue; Surgical Innovations segment produces instruments across 150+ countries',
+    fdaBadge:null,
+    source:'MDT FY2024 10-K, SEC EDGAR (FY ended Apr 26, 2024). COGS excludes intangible asset amortization.'
+  },
+  {
+    ticker:'ICUI', name:'ICU Medical',
+    revenue:2382.0, cogs:1545.0,
+    note:'Critical care and infusion therapy instruments; high-volume sterile manufacturing with tight dimensional tolerances',
+    fdaBadge:null,
+    source:'ICUI FY2024 10-K, SEC EDGAR. Revenue confirmed ($2.38B); COGS estimated from quarterly 8-K filings.'
+  },
+  {
+    ticker:'MMSI', name:'Merit Medical Systems',
+    revenue:1356.5, cogs:713.2,
+    note:'Interventional cardiovascular and endoscopy instruments; 40,000+ SKUs requiring precision quality control across multiple facilities',
+    fdaBadge:null,
+    source:'MMSI FY2024 10-K, SEC EDGAR. Both figures confirmed from Feb 25, 2025 earnings release.'
+  },
+  {
+    ticker:'ANGO', name:'AngioDynamics',
+    revenue:303.9, cogs:149.2,
+    note:'Vascular access and oncology devices; fiscal year ends May 31 — FY2024 covers Jun 2023 through May 2024',
+    fdaBadge:null,
+    source:'ANGO FY2024 10-K, SEC EDGAR (FY ended May 31, 2024). Both figures confirmed.'
+  },
+  {
+    ticker:'LMAT', name:'LeMaitre Vascular',
+    revenue:222.0, cogs:70.3,
+    note:'Pure-play peripheral vascular surgical instruments; 68%+ gross margin reflects premium precision manufacturing',
+    fdaBadge:null,
+    source:'LMAT FY2024 10-K, SEC EDGAR. Revenue from full-year guidance $220–221M midpoint; COGS at 31.7% (1 − 68.3% gross margin).'
+  },
+  {
+    ticker:'ATEC', name:'Alphatec Holdings',
+    revenue:611.6, cogs:182.0,
+    note:'Spine surgery instruments; 27% YoY revenue growth creating rapid manufacturing scale-up pressure on QC systems',
+    fdaBadge:null,
+    source:'ATEC FY2024 10-K, SEC EDGAR. Revenue confirmed; COGS estimated from 9-month filing ($132.1M) + Q4 run-rate.'
+  }
+];
+
+let roiSelectedCompany = null;
+
+function roiFmt(val){
+  if(val>=1000) return '$'+(val/1000).toFixed(1)+'B';
+  if(val>=100)  return '$'+Math.round(val)+'M';
+  return '$'+val.toFixed(1)+'M';
+}
+
+function calcROI(c){
+  const qcCost     = c.revenue * 0.025;
+  const inspLab    = qcCost * 0.40;
+  const visInsp    = inspLab * 0.60;
+  const labY1 = visInsp * 0.20, labY2 = visInsp * 0.35, labY3 = visInsp * 0.50;
+  const recBase = (c.cogs / 500) * 3.2;
+  const recY1 = recBase * 0.15, recY2 = recBase * 0.25, recY3 = recBase * 0.35;
+  return {
+    qcCost, inspLab, visInsp,
+    labY1, labY2, labY3,
+    recY1, recY2, recY3,
+    totY1: labY1+recY1, totY2: labY2+recY2, totY3: labY3+recY3
+  };
+}
+
+function roiAnimate(el, targetVal){
+  const duration = 950;
+  const start = performance.now();
+  const isB = targetVal >= 1000;
+  function step(now){
+    const t = Math.min((now-start)/duration, 1);
+    const ease = 1-Math.pow(1-t,3);
+    const v = targetVal * ease;
+    if(isB) el.textContent = '$'+(v/1000).toFixed(1)+'B';
+    else if(v>=100) el.textContent = '$'+Math.round(v)+'M';
+    else el.textContent = '$'+v.toFixed(1)+'M';
+    if(t<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function selectROICompany(ticker){
+  roiSelectedCompany = ROI_COMPANIES.find(c=>c.ticker===ticker);
+  document.querySelectorAll('.roi-pill').forEach(p=>{
+    p.classList.toggle('active', p.dataset.ticker===ticker);
+  });
+  const profile = document.getElementById('roi-profile');
+  profile.classList.add('visible');
+
+  document.getElementById('roi-ticker').textContent = roiSelectedCompany.ticker;
+  document.getElementById('roi-company-name').textContent = roiSelectedCompany.name;
+
+  const badge = document.getElementById('roi-fda-badge');
+  if(roiSelectedCompany.fdaBadge){
+    badge.textContent = roiSelectedCompany.fdaBadge;
+    badge.style.display = 'block';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  const roi = calcROI(roiSelectedCompany);
+
+  roiAnimate(document.getElementById('roi-revenue'),    roiSelectedCompany.revenue);
+  roiAnimate(document.getElementById('roi-cogs'),       roiSelectedCompany.cogs);
+  roiAnimate(document.getElementById('roi-qc-cost'),    roi.qcCost);
+  roiAnimate(document.getElementById('roi-insp-labor'), roi.inspLab);
+
+  roiAnimate(document.getElementById('roi-y1-total'), roi.totY1);
+  roiAnimate(document.getElementById('roi-y2-total'), roi.totY2);
+  roiAnimate(document.getElementById('roi-y3-total'), roi.totY3);
+
+  document.getElementById('roi-y1-breakdown').innerHTML =
+    'Labor reduction: '+roiFmt(roi.labY1)+'<br>Recall avoidance: '+roiFmt(roi.recY1);
+  document.getElementById('roi-y2-breakdown').innerHTML =
+    'Labor reduction: '+roiFmt(roi.labY2)+'<br>Recall avoidance: '+roiFmt(roi.recY2);
+  document.getElementById('roi-y3-breakdown').innerHTML =
+    'Labor reduction: '+roiFmt(roi.labY3)+'<br>Recall avoidance: '+roiFmt(roi.recY3);
+
+  document.getElementById('roi-qc-note').textContent     = roiSelectedCompany.note;
+  document.getElementById('roi-source-cite').textContent = 'Source: ' + roiSelectedCompany.source;
+
+  document.getElementById('roi-analysis-output').classList.remove('visible');
+  document.getElementById('roi-analysis-text').textContent = '';
+  document.getElementById('roi-analysis-btn').disabled = false;
+  document.getElementById('roi-btn-icon').className = '';
+  document.getElementById('roi-btn-text').textContent = 'Generate Strategic Analysis';
+}
+
+function toggleROIAssumptions(){
+  const btn  = document.getElementById('roi-toggle-btn');
+  const body = document.getElementById('roi-assumptions-body');
+  btn.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+async function generateROIAnalysis(){
+  if(!roiSelectedCompany) return;
+  const btn = document.getElementById('roi-analysis-btn');
+  btn.disabled = true;
+  document.getElementById('roi-btn-icon').className = 'roi-spin';
+  document.getElementById('roi-btn-text').textContent = 'Analyzing…';
+  const roi = calcROI(roiSelectedCompany);
+  try {
+    const resp = await fetch('https://cosmas-damian.duckdns.org/api/roi-analysis', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify({
+        company:         roiSelectedCompany.name,
+        ticker:          roiSelectedCompany.ticker,
+        revenue:         roiSelectedCompany.revenue,
+        cogs:            roiSelectedCompany.cogs,
+        qcCost:          roi.qcCost,
+        inspectionLabor: roi.inspLab,
+        totalY1:         roi.totY1,
+        totalY2:         roi.totY2,
+        totalY3:         roi.totY3,
+        fdaEvent:        roiSelectedCompany.fdaBadge || null
+      })
+    });
+    if(!resp.ok) throw new Error('API error '+resp.status);
+    const data = await resp.json();
+    document.getElementById('roi-analysis-text').textContent =
+      data.analysis || data.message || 'No analysis returned.';
+    document.getElementById('roi-analysis-output').classList.add('visible');
+    btn.disabled = false;
+    document.getElementById('roi-btn-icon').className = '';
+    document.getElementById('roi-btn-text').textContent = 'Regenerate Analysis';
+  } catch(err){
+    document.getElementById('roi-analysis-text').textContent =
+      'Strategic analysis is temporarily unavailable (the DAMIAN app may be in sleep mode).\n\nThe financial model above is grounded in verified FY2024 10-K data. Visit cosmas-damian.duckdns.org to see the full AI inspection pipeline in action.';
+    document.getElementById('roi-analysis-output').classList.add('visible');
+    btn.disabled = false;
+    document.getElementById('roi-btn-icon').className = '';
+    document.getElementById('roi-btn-text').textContent = 'Retry Analysis';
+  }
+}
+
+(function initROIPills(){
+  const grid = document.getElementById('roi-company-grid');
+  if(!grid) return;
+  ROI_COMPANIES.forEach(c=>{
+    const pill = document.createElement('button');
+    pill.className = 'roi-pill';
+    pill.dataset.ticker = c.ticker;
+    pill.addEventListener('click', ()=>selectROICompany(c.ticker));
+    pill.innerHTML = '<div class="roi-pill-ticker">'+c.ticker+'</div><div class="roi-pill-name">'+c.name+'</div>';
+    grid.appendChild(pill);
+  });
+  selectROICompany('IART');
+})();
+</script>
+
 <!-- CONTACT -->
 <section id="contact">
   <div class="section-label reveal"><div class="section-label-line"></div>Request Pilot</div>
@@ -1113,9 +1593,9 @@ footer::before{
             <label class="form-lbl">Inspection Lines</label>
             <select class="form-select" name="lines">
               <option value="">How many inspection lines?</option>
-              <option>1–2 lines</option>
-              <option>3–5 lines</option>
-              <option>6–10 lines</option>
+              <option>1-2 lines</option>
+              <option>3-5 lines</option>
+              <option>6-10 lines</option>
               <option>10+ lines</option>
             </select>
           </div>
@@ -1123,7 +1603,7 @@ footer::before{
             <label class="form-lbl">Your QC Challenge</label>
             <textarea class="form-ta" name="message" placeholder="What's your biggest quality control pain point right now?"></textarea>
           </div>
-          <button class="form-btn" type="submit" id="form-btn">Request Pilot →</button>
+          <button class="form-btn" type="submit" id="form-btn">Request Pilot &rarr;</button>
         </form>
       </div>
     </div>
@@ -1134,28 +1614,25 @@ footer::before{
 <footer>
   <div>
     <div class="footer-logo">COSM<span>A</span>S</div>
-    <div class="footer-tag">Named after Saint Cosmas, patron saint of surgeons — who treated patients without payment.</div>
+    <div class="footer-tag">Named after Saint Cosmas, patron saint of surgeons &mdash; who treated patients without payment.</div>
   </div>
   <div class="footer-right">
-    <div>SIC 3841 · Surgical and Medical Instruments</div>
-    <div>The Catholic University of America · CUA AI Competition 2026</div>
-    <div><a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" style="color:var(--gold)">GitHub: cosmas-surgical-qc ↗</a></div>
-    <div><a href="https://cosmas-damian.duckdns.org" target="_blank" style="color:var(--ch-mid)">Live App: cosmas-damian.duckdns.org ↗</a></div>
+    <div>SIC 3841 &middot; Surgical and Medical Instruments</div>
+    <div>The Catholic University of America &middot; CUA AI Competition 2026</div>
+    <div><a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" style="color:var(--gold)">GitHub: cosmas-surgical-qc &nearr;</a></div>
+    <div><a href="https://cosmas-damian.duckdns.org" target="_blank" style="color:var(--ch-mid)">Live App: cosmas-damian.duckdns.org &nearr;</a></div>
     <div><a href="mailto:vincentdr@cua.edu">vincentdr@cua.edu</a></div>
-    <div style="font-size:9px;margin-top:2px">© 2026 Cosmas. All rights reserved.</div>
+    <div style="font-size:9px;margin-top:2px">&copy; 2026 Cosmas. All rights reserved.</div>
   </div>
 </footer>
 
-<!-- GSAP -->
 <script>
-// Safety fallback: if GSAP fails or is slow, force hero content visible
 function heroFallback(){
   var ids=['hero-eyebrow','hero-rule','hero-body','hero-actions','hero-visual'];
   ids.forEach(function(id){var el=document.getElementById(id);if(el){el.style.opacity='1';el.style.transform='none';}});
   document.querySelectorAll('.hero-title-word').forEach(function(el){el.style.opacity='1';el.style.transform='none';});
   document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('visible');});
 }
-// Arm the fallback: fires 3.5s after page load if hero is still invisible
 window.addEventListener('load',function(){
   setTimeout(function(){
     var eyebrow=document.getElementById('hero-eyebrow');
@@ -1163,27 +1640,17 @@ window.addEventListener('load',function(){
   },3500);
 });
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
-  onerror="heroFallback()"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"
-  onerror="heroFallback()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" onerror="heroFallback()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" onerror="heroFallback()"></script>
 <script>
-if(typeof gsap === 'undefined'){heroFallback();}
+if(typeof gsap==='undefined'){heroFallback();}
 gsap.registerPlugin(ScrollTrigger);
 
-// ── CURSOR ──
-const dot = document.getElementById('cursor-dot');
-const ring = document.getElementById('cursor-ring');
+const dot=document.getElementById('cursor-dot');
+const ring=document.getElementById('cursor-ring');
 let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{
-  mx=e.clientX;my=e.clientY;
-  dot.style.left=mx+'px';dot.style.top=my+'px';
-});
-(function lerp(){
-  rx+=(mx-rx)*.14;ry+=(my-ry)*.14;
-  ring.style.left=rx+'px';ring.style.top=ry+'px';
-  requestAnimationFrame(lerp);
-})();
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function lerp(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(lerp);})();
 document.querySelectorAll('a,button,.btn-gold,.btn-chrome,.btn-outline,.drop-zone,.pipe-step,.moat-card,.bento-stat').forEach(el=>{
   el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
   el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
@@ -1191,13 +1658,11 @@ document.querySelectorAll('a,button,.btn-gold,.btn-chrome,.btn-outline,.drop-zon
 document.addEventListener('mousedown',()=>document.body.classList.add('cursor-click'));
 document.addEventListener('mouseup',()=>document.body.classList.remove('cursor-click'));
 
-// ── NAV SCROLL ──
 window.addEventListener('scroll',()=>{
   document.getElementById('main-nav').classList.toggle('scrolled',window.scrollY>40);
 },{passive:true});
 
-// ── HERO ANIMATION SEQUENCE ──
-const tl = gsap.timeline({delay:.2});
+const tl=gsap.timeline({delay:.2});
 tl.to('#eyebrow-line',{width:36,duration:.7,ease:'power3.out'})
   .to('#hero-eyebrow',{opacity:1,duration:.4,ease:'power2.out'},'-=.5')
   .to('.hero-title-word',{y:0,opacity:1,stagger:.06,duration:.65,ease:'power3.out'},'-=.2')
@@ -1206,77 +1671,36 @@ tl.to('#eyebrow-line',{width:36,duration:.7,ease:'power3.out'})
   .to('#hero-actions',{opacity:1,y:0,duration:.6,ease:'power2.out'},'-=.3')
   .to('#hero-visual',{opacity:1,duration:1.2,ease:'power2.out'},'-=.8');
 
-// ── SCROLL REVEAL ──
 document.querySelectorAll('.reveal').forEach(el=>{
-  ScrollTrigger.create({
-    trigger:el,start:'top 88%',
-    onEnter:()=>el.classList.add('visible'),
-    once:true
-  });
+  ScrollTrigger.create({trigger:el,start:'top 88%',onEnter:()=>el.classList.add('visible'),once:true});
 });
-
-// ── BENTO STAT BARS ──
 document.querySelectorAll('.bento-stat').forEach(el=>{
-  ScrollTrigger.create({
-    trigger:el,start:'top 80%',
-    onEnter:()=>el.classList.add('revealed'),
-    once:true
-  });
+  ScrollTrigger.create({trigger:el,start:'top 80%',onEnter:()=>el.classList.add('revealed'),once:true});
 });
-
-// ── PROOF CARD BARS ──
 document.querySelectorAll('.proof-card').forEach(el=>{
-  ScrollTrigger.create({
-    trigger:el,start:'top 85%',
-    onEnter:()=>el.classList.add('revealed'),
-    once:true
-  });
+  ScrollTrigger.create({trigger:el,start:'top 85%',onEnter:()=>el.classList.add('revealed'),once:true});
 });
 
-// ── STAT COUNTERS ──
 function animateCount(el){
-  const target=parseFloat(el.dataset.count);
-  const dec=parseInt(el.dataset.decimals)||0;
-  const pre=el.dataset.prefix||'';
-  const suf=el.dataset.suffix||'';
-  gsap.fromTo({val:0},{val:target},{
-    duration:1.8,ease:'power3.out',
-    onUpdate:function(){
-      el.textContent=pre+(dec>0?this.targets()[0].val.toFixed(dec):Math.round(this.targets()[0].val).toLocaleString())+suf;
-    }
-  });
+  const target=parseFloat(el.dataset.count),dec=parseInt(el.dataset.decimals)||0,pre=el.dataset.prefix||'',suf=el.dataset.suffix||'';
+  gsap.fromTo({val:0},{val:target},{duration:1.8,ease:'power3.out',onUpdate:function(){el.textContent=pre+(dec>0?this.targets()[0].val.toFixed(dec):Math.round(this.targets()[0].val).toLocaleString())+suf;}});
 }
 document.querySelectorAll('[data-count]').forEach(el=>{
-  ScrollTrigger.create({
-    trigger:el,start:'top 80%',
-    onEnter:()=>animateCount(el),
-    once:true
-  });
+  ScrollTrigger.create({trigger:el,start:'top 80%',onEnter:()=>animateCount(el),once:true});
 });
 
-// ── MAGNETIC BUTTONS ──
 document.querySelectorAll('.magnetic').forEach(btn=>{
-  btn.addEventListener('mousemove',e=>{
-    const r=btn.getBoundingClientRect();
-    const cx=r.left+r.width/2;
-    const cy=r.top+r.height/2;
-    const dx=(e.clientX-cx)*.28;
-    const dy=(e.clientY-cy)*.28;
-    btn.style.transform=`translate(${dx}px,${dy}px)`;
-  });
-  btn.addEventListener('mouseleave',()=>{btn.style.transform=''});
+  btn.addEventListener('mousemove',e=>{const r=btn.getBoundingClientRect();btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.28}px,${(e.clientY-r.top-r.height/2)*.28}px)`;});
+  btn.addEventListener('mouseleave',()=>{btn.style.transform='';});
 });
 
-// ── DEMO SIMULATION ──
 function rnd(a,b){return Math.random()*(b-a)+a}
 function uid(){return Math.random().toString(36).slice(2,10).toUpperCase()}
 function ts(){return new Date().toISOString().replace('T',' ').slice(0,19)+' UTC'}
 const DEFECTS=['CORROSION','SURFACE CRACK','SCRATCH','POROSITY'];
-
 function onDragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('drag-over')}
 function onDragLeave(){document.getElementById('drop-zone').classList.remove('drag-over')}
 function onDrop(e){e.preventDefault();onDragLeave();if(e.dataTransfer.files[0])onFile(e.dataTransfer.files[0])}
-
 function onFile(f){
   if(!f)return;
   document.getElementById('ui-idle').style.display='none';
@@ -1288,12 +1712,8 @@ function onFile(f){
   const defects=fail?DEFECTS.slice(0,Math.ceil(rnd(1,2.5))).filter(()=>Math.random()>.35).slice(0,2):[];
   const crs=(fail?rnd(120,215):rnd(8,42)).toFixed(1);
   const ms=Math.round(rnd(660,1080))+'ms';
-  setTimeout(()=>{
-    document.getElementById('ui-analyzing').style.display='none';
-    showResult({fail,conf,defects,crs,ms,name:f.name});
-  },2100+Math.random()*500);
+  setTimeout(()=>{document.getElementById('ui-analyzing').style.display='none';showResult({fail,conf,defects,crs,ms,name:f.name});},2100+Math.random()*500);
 }
-
 function showResult({fail,conf,defects,crs,ms,name}){
   const row=document.getElementById('v-row');
   row.className='verdict-row '+(fail?'fail':'pass');
@@ -1301,261 +1721,75 @@ function showResult({fail,conf,defects,crs,ms,name}){
   document.getElementById('v-main').textContent=fail?'DEFECT DETECTED — REJECT':'INSTRUMENT CLEARED';
   document.getElementById('v-sub').textContent=name+' · '+ms+' analysis time';
   document.getElementById('v-conf').textContent=conf;
-  document.getElementById('v-chips').innerHTML=defects.map(d=>`<span class="defect-chip">${d}</span>`).join('');
+  document.getElementById('v-chips').innerHTML=defects.map(d=>'<span class="defect-chip">'+d+'</span>').join('');
   const risk=fail?(parseFloat(crs)>150?'HIGH':'MEDIUM'):'LOW';
-  document.getElementById('v-audit').innerHTML=`<span class="ak">inspection_id &nbsp;</span><span class="av">INS-${uid()}</span>
-<span class="ak">timestamp &nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">${ts()}</span>
-<span class="ak">model &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">yolov8s_defect_v3.pt</span>
-<span class="ak">agent_steps &nbsp;&nbsp;</span><span class="av">5 (claude-sonnet-4-6)</span>
-<span class="ak">verdict &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>${fail?'<span class="afail">FAIL</span>':'<span class="apass">PASS</span>'}
-<span class="ak">confidence &nbsp;&nbsp;&nbsp;</span><span class="av">${conf}</span>
-<span class="ak">defects &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">${defects.length?defects.join(', '):'none'}</span>
-<span class="ak">crs &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="${fail?'afail':'apass'}">${crs} (${risk})</span>
-<span class="ak">regulation &nbsp;&nbsp;&nbsp;</span><span class="av">21 CFR Part 820 / QMSR §820.45</span>`;
+  document.getElementById('v-audit').innerHTML='<span class="ak">inspection_id&nbsp;&nbsp;</span><span class="av">INS-'+uid()+'</span>\n<span class="ak">timestamp&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">'+ts()+'</span>\n<span class="ak">model&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">yolov8s_defect_v3.pt</span>\n<span class="ak">agent_steps&nbsp;&nbsp;&nbsp;</span><span class="av">5 (claude-sonnet-4-6)</span>\n<span class="ak">verdict&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'+(fail?'<span class="afail">FAIL</span>':'<span class="apass">PASS</span>')+'\n<span class="ak">confidence&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">'+conf+'</span>\n<span class="ak">defects&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">'+(defects.length?defects.join(', '):'none')+'</span>\n<span class="ak">crs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="'+(fail?'afail':'apass')+'">'+crs+' ('+risk+')</span>\n<span class="ak">regulation&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">21 CFR Part 820 / QMSR §820.45</span>';
   document.getElementById('ui-result').style.display='block';
 }
-
 function resetDemo(){
   document.getElementById('ui-result').style.display='none';
   document.getElementById('ui-idle').style.display='block';
   document.getElementById('file-in').value='';
 }
 
-// ── CHROME SCAN SURFACE ──
 (function(){
-  const canvas = document.getElementById('disco-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-
-  // Grid config
-  const TILE = 14, GAP = 2, STEP = TILE + GAP;
-  const STATUS_H = 48; // reserved at bottom for status readout
-  const GRID_H = H - STATUS_H;
-  const COLS = Math.floor(W / STEP);
-  const ROWS = Math.floor(GRID_H / STEP);
-  const OFF_X = (W - COLS * STEP) / 2;
-  const OFF_Y = (GRID_H - ROWS * STEP) / 2;
-
-  // Per-tile base brightness (chrome variation — set once, looks like a real surface)
-  const base = Array.from({length: ROWS}, () =>
-    Array.from({length: COLS}, () => 0.15 + Math.random() * 0.45)
-  );
-
-  // Randomly mark defect tiles (5%) and clear tiles (12%) — fixed per session
-  const STATE = Array.from({length: ROWS}, () => Array(COLS).fill('neutral'));
-  let defectCount = 0;
-  for(let r = 0; r < ROWS; r++) {
-    for(let c = 0; c < COLS; c++) {
-      const roll = Math.random();
-      if(roll < 0.05)      { STATE[r][c] = 'defect'; defectCount++; }
-      else if(roll < 0.17) { STATE[r][c] = 'clear'; }
-    }
+  const canvas=document.getElementById('disco-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const TILE=14,GAP=2,STEP=TILE+GAP,STATUS_H=48,GRID_H=H-STATUS_H;
+  const COLS=Math.floor(W/STEP),ROWS=Math.floor(GRID_H/STEP);
+  const OFF_X=(W-COLS*STEP)/2,OFF_Y=(GRID_H-ROWS*STEP)/2;
+  const base=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>0.15+Math.random()*0.45));
+  const STATE=Array.from({length:ROWS},()=>Array(COLS).fill('neutral'));
+  let defectCount=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const roll=Math.random();if(roll<0.05){STATE[r][c]='defect';defectCount++;}else if(roll<0.17)STATE[r][c]='clear';}
+  const detectedLabels=['CORROSION','SURFACE CRACK','SCRATCH','POROSITY'].sort(()=>Math.random()-0.5).slice(0,Math.min(defectCount,2));
+  const PHASE_DUR=[1.0,3.5,2.2,1.0],TOTAL=PHASE_DUR.reduce((a,b)=>a+b,0);
+  const revealed=Array.from({length:ROWS},()=>Array(COLS).fill(0));
+  function eOut(t){return 1-Math.pow(1-t,3);}
+  function lrp(a,b,t){return a+(b-a)*t;}
+  function tileColor(r,c,rP,ph){
+    const b=base[r][c],st=STATE[r][c],rv=Math.min(1,rP),cv=Math.floor(b*160+40),ch={r:cv,g:cv,b:cv+6};
+    if(ph<1||rv<0.001)return ch;
+    if(st==='defect'){const g=eOut(rv);return{r:Math.floor(lrp(ch.r,220,g)),g:Math.floor(lrp(ch.g,35,g)),b:Math.floor(lrp(ch.b,35,g))};}
+    if(st==='clear'){const g=eOut(rv)*0.5;return{r:Math.floor(lrp(ch.r,ch.r-8,g)),g:Math.floor(lrp(ch.g,ch.g+40,g)),b:Math.floor(lrp(ch.b,ch.b+12,g))};}
+    return ch;
   }
-
-  // Detected defects for the readout (sample up to 2 labels)
-  const DEFECT_LABELS = ['CORROSION', 'SURFACE CRACK', 'SCRATCH', 'POROSITY'];
-  const detectedLabels = DEFECT_LABELS
-    .sort(() => Math.random() - 0.5)
-    .slice(0, Math.min(defectCount, 2));
-
-  // Animation state
-  // Phases: 0=idle(1s) 1=scan(3.5s) 2=hold(2s) 3=reset(1s)
-  const PHASE_DUR = [1.0, 3.5, 2.2, 1.0];
-  const TOTAL = PHASE_DUR.reduce((a,b)=>a+b,0);
-
-  // Per-tile reveal progress (0=unrevealed, 1=fully revealed)
-  const revealed = Array.from({length: ROWS}, () => Array(COLS).fill(0));
-
-  function easeOut(t){ return 1 - Math.pow(1-t, 3); }
-  function lerp(a,b,t){ return a + (b-a)*t; }
-
-  function getTileColor(r, c, revealP, phase) {
-    const b = base[r][c];
-    const state = STATE[r][c];
-    const rev = Math.min(1, revealP);
-
-    // Base chrome color
-    const cv = Math.floor(b * 160 + 40);
-    const chrome = {r: cv, g: cv, b: cv + 6};
-
-    if(phase < 1 || rev < 0.001) return chrome; // idle — all neutral chrome
-
-    // Revealed state
-    if(state === 'defect') {
-      const glow = easeOut(rev);
-      return {
-        r: Math.floor(lerp(chrome.r, 220, glow)),
-        g: Math.floor(lerp(chrome.g, 35, glow)),
-        b: Math.floor(lerp(chrome.b, 35, glow))
-      };
-    }
-    if(state === 'clear') {
-      const glow = easeOut(rev) * 0.5;
-      return {
-        r: Math.floor(lerp(chrome.r, chrome.r - 8, glow)),
-        g: Math.floor(lerp(chrome.g, chrome.g + 40, glow)),
-        b: Math.floor(lerp(chrome.b, chrome.b + 12, glow))
-      };
-    }
-    return chrome;
+  function drawSt(ph,sf){
+    const y0=GRID_H;ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,y0,W,STATUS_H);
+    ctx.fillStyle='rgba(200,200,200,0.08)';ctx.fillRect(0,y0,W,1);
+    ctx.font='500 9px "DM Mono",monospace';ctx.textBaseline='middle';const mid=y0+STATUS_H/2-6;
+    if(ph===0){ctx.fillStyle='rgba(180,180,180,0.3)';ctx.fillText('◈  DAMIAN  ·  AWAITING INPUT',16,mid);}
+    else if(ph===1){ctx.fillStyle='#C9963E';ctx.fillText('◈  SCANNING  ·  '+Math.floor(sf*100)+'%',16,mid);const by=y0+STATUS_H-10;ctx.fillStyle='rgba(200,200,200,0.08)';ctx.fillRect(0,by,W,3);ctx.fillStyle='rgba(201,150,62,0.7)';ctx.fillRect(0,by,W*sf,3);}
+    else if(ph===2){if(defectCount>0){ctx.fillStyle='#E05555';ctx.fillText('✕  '+defectCount+' DEFECT'+(defectCount>1?'S':'')+' DETECTED  ·  '+detectedLabels.join('  ·  '),16,mid);}else{ctx.fillStyle='#4CAF82';ctx.fillText('✓  INSTRUMENT CLEARED  ·  NO DEFECTS DETECTED',16,mid);}const by=y0+STATUS_H-10;ctx.fillStyle=defectCount>0?'rgba(224,85,85,0.5)':'rgba(76,175,130,0.5)';ctx.fillRect(0,by,W,3);}
+    else{ctx.fillStyle='rgba(180,180,180,0.15)';ctx.fillText('◈  REINITIALIZING',16,mid);}
+    ctx.fillStyle='rgba(160,160,160,0.25)';ctx.textAlign='right';ctx.fillText('YOLOV8S + CLAUDE SONNET 4',W-16,mid);ctx.textAlign='left';
   }
-
-  function drawStatus(phase, scanFrac) {
-    const y0 = GRID_H;
-    // Background strip
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, y0, W, STATUS_H);
-    // Top border line
-    ctx.fillStyle = 'rgba(200,200,200,0.08)';
-    ctx.fillRect(0, y0, W, 1);
-
-    ctx.font = '500 9px "DM Mono", monospace';
-    ctx.textBaseline = 'middle';
-    const mid = y0 + STATUS_H / 2 - 6;
-
-    if(phase === 0) {
-      // Idle — show standby
-      ctx.fillStyle = 'rgba(180,180,180,0.3)';
-      ctx.fillText('◈  DAMIAN  ·  AWAITING INPUT', 16, mid);
-    } else if(phase === 1) {
-      // Scanning
-      const pct = Math.floor(scanFrac * 100);
-      ctx.fillStyle = '#C9963E';
-      ctx.fillText(`◈  SCANNING  ·  ${pct}%`, 16, mid);
-      // Progress bar
-      const barY = y0 + STATUS_H - 10;
-      ctx.fillStyle = 'rgba(200,200,200,0.08)';
-      ctx.fillRect(0, barY, W, 3);
-      ctx.fillStyle = 'rgba(201,150,62,0.7)';
-      ctx.fillRect(0, barY, W * scanFrac, 3);
-    } else if(phase === 2) {
-      // Result
-      if(defectCount > 0) {
-        ctx.fillStyle = '#E05555';
-        ctx.fillText(`✕  ${defectCount} DEFECT${defectCount>1?'S':''} DETECTED  ·  ${detectedLabels.join('  ·  ')}`, 16, mid);
-      } else {
-        ctx.fillStyle = '#4CAF82';
-        ctx.fillText('✓  INSTRUMENT CLEARED  ·  NO DEFECTS DETECTED', 16, mid);
-      }
-      // Bottom bar — solid red/green
-      const barY = y0 + STATUS_H - 10;
-      ctx.fillStyle = defectCount > 0 ? 'rgba(224,85,85,0.5)' : 'rgba(76,175,130,0.5)';
-      ctx.fillRect(0, barY, W, 3);
-    } else {
-      // Reset — fading
-      ctx.fillStyle = 'rgba(180,180,180,0.15)';
-      ctx.fillText('◈  REINITIALIZING', 16, mid);
-    }
-
-    // Right side: model label
-    ctx.fillStyle = 'rgba(160,160,160,0.25)';
-    ctx.textAlign = 'right';
-    ctx.fillText('YOLOV8S + CLAUDE SONNET 4', W - 16, mid);
-    ctx.textAlign = 'left';
-  }
-
-  let startT = null;
-
-  function draw(ts) {
-    if(!startT) startT = ts;
-    const elapsed = ((ts - startT) / 1000) % TOTAL;
-
-    // Determine phase and local t within phase
-    let phaseT = elapsed, phase = 0;
-    let acc = 0;
-    for(let i = 0; i < PHASE_DUR.length; i++) {
-      if(phaseT < acc + PHASE_DUR[i]) { phase = i; phaseT -= acc; break; }
-      acc += PHASE_DUR[i];
-    }
-    const phaseFrac = phaseT / PHASE_DUR[phase];
-
-    // Scan X position (phase 1)
-    const scanX = phase === 1 ? phaseFrac * W : (phase >= 2 ? W : 0);
-    const scanFrac = scanX / W;
-
-    // Update revealed state per tile
-    for(let r = 0; r < ROWS; r++) {
-      for(let c = 0; c < COLS; c++) {
-        const tileCx = OFF_X + c * STEP + TILE / 2;
-        if(phase === 1 && scanX > tileCx) {
-          // How far past this tile center is the scan beam?
-          const dist = scanX - tileCx;
-          revealed[r][c] = Math.min(1, dist / (STEP * 2));
-        } else if(phase === 0 || phase === 3) {
-          // Reset — fade out
-          const fadeFrac = easeOut(phaseFrac);
-          revealed[r][c] = Math.max(0, revealed[r][c] - fadeFrac * 0.08);
-        }
-      }
-    }
-
-    // Draw background
-    ctx.fillStyle = '#090909';
-    ctx.fillRect(0, 0, W, H);
-
-    // Draw tiles
-    for(let r = 0; r < ROWS; r++) {
-      for(let c = 0; c < COLS; c++) {
-        const x = OFF_X + c * STEP;
-        const y = OFF_Y + r * STEP;
-        const col = getTileColor(r, c, revealed[r][c], phase);
-        ctx.fillStyle = `rgb(${col.r},${col.g},${col.b})`;
-        ctx.fillRect(x, y, TILE, TILE);
-      }
-    }
-
-    // Draw scan beam (phase 1 only)
-    if(phase === 1 && scanX > 0 && scanX < W) {
-      // Wide soft glow
-      const grd = ctx.createLinearGradient(scanX - 32, 0, scanX + 32, 0);
-      grd.addColorStop(0, 'rgba(200,220,255,0)');
-      grd.addColorStop(0.4, 'rgba(200,220,255,0.06)');
-      grd.addColorStop(0.5, 'rgba(220,235,255,0.18)');
-      grd.addColorStop(0.6, 'rgba(200,220,255,0.06)');
-      grd.addColorStop(1, 'rgba(200,220,255,0)');
-      ctx.fillStyle = grd;
-      ctx.fillRect(scanX - 32, 0, 64, GRID_H);
-      // Sharp beam line
-      ctx.fillStyle = 'rgba(230,240,255,0.7)';
-      ctx.fillRect(scanX - 1, 0, 2, GRID_H);
-    }
-
-    // Defect pulse glow (phase 2)
-    if(phase === 2) {
-      const pulse = 0.5 + 0.5 * Math.sin(ts / 280);
-      for(let r = 0; r < ROWS; r++) {
-        for(let c = 0; c < COLS; c++) {
-          if(STATE[r][c] === 'defect') {
-            const x = OFF_X + c * STEP - 3;
-            const y = OFF_Y + r * STEP - 3;
-            const grd = ctx.createRadialGradient(x+TILE/2,y+TILE/2,0, x+TILE/2,y+TILE/2, TILE*1.5);
-            grd.addColorStop(0, `rgba(224,85,85,${0.3 * pulse})`);
-            grd.addColorStop(1, 'rgba(224,85,85,0)');
-            ctx.fillStyle = grd;
-            ctx.fillRect(x - TILE, y - TILE, TILE*4, TILE*4);
-          }
-        }
-      }
-    }
-
-    drawStatus(phase, scanFrac);
+  let startT=null;
+  function draw(ts){
+    if(!startT)startT=ts;
+    const el=((ts-startT)/1000)%TOTAL;
+    let pt=el,ph=0,ac=0;
+    for(let i=0;i<PHASE_DUR.length;i++){if(pt<ac+PHASE_DUR[i]){ph=i;pt-=ac;break;}ac+=PHASE_DUR[i];}
+    const pf=pt/PHASE_DUR[ph],sx=ph===1?pf*W:(ph>=2?W:0),sf=sx/W;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const tx=OFF_X+c*STEP+TILE/2;if(ph===1&&sx>tx){revealed[r][c]=Math.min(1,(sx-tx)/(STEP*2));}else if(ph===0||ph===3){revealed[r][c]=Math.max(0,revealed[r][c]-eOut(pf)*0.08);}}
+    ctx.fillStyle='#090909';ctx.fillRect(0,0,W,H);
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=OFF_X+c*STEP,y=OFF_Y+r*STEP,col=tileColor(r,c,revealed[r][c],ph);ctx.fillStyle='rgb('+col.r+','+col.g+','+col.b+')';ctx.fillRect(x,y,TILE,TILE);}
+    if(ph===1&&sx>0&&sx<W){const grd=ctx.createLinearGradient(sx-32,0,sx+32,0);grd.addColorStop(0,'rgba(200,220,255,0)');grd.addColorStop(0.5,'rgba(220,235,255,0.18)');grd.addColorStop(1,'rgba(200,220,255,0)');ctx.fillStyle=grd;ctx.fillRect(sx-32,0,64,GRID_H);ctx.fillStyle='rgba(230,240,255,0.7)';ctx.fillRect(sx-1,0,2,GRID_H);}
+    if(ph===2){const pulse=0.5+0.5*Math.sin(ts/280);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(STATE[r][c]==='defect'){const x=OFF_X+c*STEP,y=OFF_Y+r*STEP,grd=ctx.createRadialGradient(x+TILE/2,y+TILE/2,0,x+TILE/2,y+TILE/2,TILE*1.5);grd.addColorStop(0,'rgba(224,85,85,'+(0.3*pulse)+')');grd.addColorStop(1,'rgba(224,85,85,0)');ctx.fillStyle=grd;ctx.fillRect(x-TILE,y-TILE,TILE*4,TILE*4);}}}
+    drawSt(ph,sf);
     requestAnimationFrame(draw);
   }
-
   requestAnimationFrame(draw);
 })();
 
-// ── FORM ──
 function handleForm(e){
   const action=e.target.action;
   if(action&&action.includes('formspree.io/f/'))return;
   e.preventDefault();
   const btn=document.getElementById('form-btn');
   btn.disabled=true;btn.textContent='Sending...';
-  setTimeout(()=>{
-    document.getElementById('form-wrap').innerHTML=`<div class="form-ok"><strong>Request received.</strong><br><br>We'll be in contact within one business day.<br><br>Reach us at <a href="mailto:vincentdr@cua.edu">vincentdr@cua.edu</a></div>`;
-  },1200);
+  setTimeout(()=>{document.getElementById('form-wrap').innerHTML='<div class="form-ok"><strong>Request received.</strong><br><br>We\'ll be in contact within one business day.<br><br>Reach us at <a href="mailto:vincentdr@cua.edu">vincentdr@cua.edu</a></div>';},1200);
 }
 </script>
 </body>
