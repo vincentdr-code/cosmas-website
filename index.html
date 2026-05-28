@@ -600,6 +600,8 @@ h2.stitle em{
 
 /* ── CONTACT ── */
 #contact{background:var(--ink-surface)}
+#ethics{background:var(--ink);padding:6rem 2rem;text-align:center}
+#ethics .section-sub{color:var(--muted-hi);font-size:1rem;line-height:1.7}
 .contact-layout{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:64px}
 .contact-left h3{
   font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;
@@ -1541,6 +1543,62 @@ async function generateROIAnalysis(){
   selectROICompany('IART');
 })();
 </script>
+
+<!-- ETHICS & COMMON GOOD -->
+<section id="ethics">
+  <div class="section-label reveal"><div class="section-label-line"></div>AI for the Common Good</div>
+  <h2 class="stitle reveal reveal-d1">Built to make the inspector's<br><em>judgment flourish.</em></h2>
+  <p class="section-sub reveal reveal-d2" style="max-width:640px;margin:0 auto 3.5rem;">On May 25, 2026, Pope Leo XIV published <em>Magnifica Humanitas</em> — the first papal encyclical on artificial intelligence. Its central question is the same one Cosmas was built to answer: does this AI serve the person using it, or does it try to replace them?</p>
+
+  <div class="moat-grid" style="margin-bottom:4rem;">
+
+    <div class="moat-card reveal reveal-d1">
+      <div class="moat-icon">&#9651;</div>
+      <h4>Human judgment is the terminal decision</h4>
+      <p>DAMIAN never autonomously removes an instrument, updates a production record, or sends an asset downstream. Every PASS, FLAGGED, and FAIL is a recommendation. A human QC inspector acts on it. That is not a limitation — it is the design.</p>
+    </div>
+
+    <div class="moat-card reveal reveal-d2">
+      <div class="moat-icon">&#9671;</div>
+      <h4>Uncertainty is always shown, never hidden</h4>
+      <p>Confidence scores appear on every result. If confidence falls below the inspector's threshold, a PASS automatically escalates to FLAGGED. The full 5-step AI reasoning chain is accessible on every inspection record. The inspector always knows what the AI considered and how sure it was.</p>
+    </div>
+
+    <div class="moat-card reveal reveal-d3">
+      <div class="moat-icon">&#9675;</div>
+      <h4>The common good, not just the ROI</h4>
+      <p>FDA MAUDE records document real patient harm from defective surgical instruments. The business case — faster inspection, lower cost, better defect rates — is real. But the reason it matters is the patient on the table who cannot inspect the instruments used on them. Cost savings are the mechanism; patient safety is the purpose.</p>
+    </div>
+
+    <div class="moat-card reveal reveal-d1">
+      <div class="moat-icon">&#9633;</div>
+      <h4>No claims we cannot substantiate</h4>
+      <p><em>Magnifica Humanitas</em> calls the honest pursuit of truth a common good. Cosmas discloses its model accuracy (mAP50 = 0.764), does not claim FDA approval, and does not claim the system prevents patient harm. The audit trail is real. The confidence scores are real. The limitations are documented.</p>
+    </div>
+
+    <div class="moat-card reveal reveal-d2">
+      <div class="moat-icon">&#9670;</div>
+      <h4>Speed for the inspector, not instead of the inspector</h4>
+      <p>A QC inspector reviewing 200+ instruments per shift faces fatigue, inconsistent lighting, and the cognitive load of six instrument types and five defect classes. DAMIAN handles that baseline consistently so the inspector's attention goes where it belongs: the instruments that genuinely require tactile judgment and experience.</p>
+    </div>
+
+    <div class="moat-card reveal reveal-d3">
+      <div class="moat-icon">&#9651;</div>
+      <h4>Named for a reason</h4>
+      <p>Saint Cosmas, patron saint of surgeons, practiced medicine without charging his patients. Cosmas the company is named for him — not as branding, but as a commitment. AI that protects patients should not be reserved for manufacturers who can afford enterprise software. This project is open, auditable, and built on public infrastructure.</p>
+    </div>
+
+  </div>
+
+  <div class="reveal reveal-d3" style="text-align:center;border-top:1px solid var(--ch-border);padding-top:2.5rem;">
+    <p style="font-size:0.78rem;color:var(--muted);max-width:600px;margin:0 auto 1rem;">
+      Architectural alignment documented in <strong style="color:var(--ch-mid)">ADR-008: Alignment with Magnifica Humanitas</strong> — available in the public GitHub repository.
+    </p>
+    <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" style="font-size:0.78rem;color:var(--gold);text-decoration:none;">
+      github.com/vincentdr-code/cosmas-surgical-qc &nearr;
+    </a>
+  </div>
+</section>
 
 <!-- CONTACT -->
 <section id="contact">
