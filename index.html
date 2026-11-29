@@ -1,1207 +1,552 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<meta name="description" content="DAMIAN — AI-powered defect detection by Cosmas for surgical instrument manufacturers. Two-stage YOLOv8 + Claude vision pipeline with built-in FDA QMSR audit trail."/>
-<title>Cosmas — AI Defect Detection for Surgical Instruments</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Mono:wght@300;400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosmas — AI inspection for surgical instruments</title>
+<meta name="description" content="DAMIAN finds the defect on a surgical instrument, cites the regulation, and writes the audit record before the instrument leaves the factory. The inspector makes the final call.">
+<meta property="og:title" content="Cosmas — AI inspection for surgical instruments">
+<meta property="og:description" content="Find the defect. Cite the regulation. Write the audit record. Before the instrument reaches the operating room.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cosmas-website.vercel.app/">
+<meta name="theme-color" content="#07090C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307090C'/%3E%3Cpath d='M6 6h6M6 6v6M26 6h-6M26 6v6M6 26h6M6 26v-6M26 26h-6M26 26v-6' stroke='%23C8D3DF' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23FF4A36'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+@font-face{font-family:'Martian Mono';src:url(fonts/martian-mono.woff2) format('woff2-variations'),url(fonts/martian-mono.woff2) format('woff2');font-weight:100 800;font-stretch:75% 112.5%;font-display:swap}
+@font-face{font-family:'Atkinson Hyperlegible';src:url(fonts/atkinson-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Atkinson Hyperlegible';src:url(fonts/atkinson-700-normal.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Atkinson Hyperlegible';src:url(fonts/atkinson-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
 :root{
-  /* ── Discomorphism palette ── */
-  --ink:#080808;
-  --ink-surface:#0e0e0e;
-  --ink-card:#121212;
-  --ink-card-2:#181818;
+  --ink:#07090C; --ink-2:#0C1015; --ink-3:#121820;
+  --line:rgba(200,214,229,.09); --line-2:rgba(200,214,229,.16);
+  --steel:#D5DEE7; --steel-2:#A3AFBC; --mute:#6B7784; --mute-2:#4A5560;
+  --signal:#FF4A36; --signal-soft:rgba(255,74,54,.12);
+  --pass:#4CC38A;
+  --mono:'Martian Mono',ui-monospace,monospace;
+  --body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --pad:clamp(20px,5vw,72px);
+  --max:1240px;
+  --edge:max(var(--pad),calc((100vw - var(--max))/2 + var(--pad)));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--steel);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* single light source: overhead inspection lamp, top-left */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(1100px 800px at 12% -10%,rgba(190,210,235,.075),transparent 60%)}
+a{color:inherit}
+::selection{background:var(--signal);color:#fff}
+.mono{font-family:var(--mono)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad);position:relative;z-index:1}
 
-  /* Chrome scale */
-  --ch-hi:#f2f2f2;
-  --ch-mid:#b4b4b4;
-  --ch-lo:#686868;
-  --ch-deep:#2e2e2e;
-  --ch-border:rgba(200,200,200,.09);
-  --ch-border-hi:rgba(220,220,220,.22);
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px var(--edge);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.scrolled{background:rgba(7,9,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.logo{font-family:var(--mono);font-weight:600;font-size:15px;letter-spacing:.18em;text-decoration:none;display:flex;align-items:center;gap:10px;font-variation-settings:"wdth" 112.5}
+.logo i{width:8px;height:8px;background:var(--signal);display:inline-block;border-radius:50%}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--steel-2);transition:color .2s}
+.nav-links a:hover{color:var(--steel)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:14px 22px;border:1px solid var(--line-2);color:var(--steel);transition:all .2s;cursor:pointer;background:transparent}
+.btn:hover{border-color:var(--steel-2);background:rgba(213,222,231,.04)}
+.btn-solid{background:var(--steel);color:var(--ink);border-color:var(--steel)}
+.btn-solid:hover{background:#fff;border-color:#fff;color:var(--ink)}
+.nav-links .btn{padding:10px 16px;color:var(--ink)}
+@media(max-width:860px){.nav-links a:not(.btn){display:none}}
+@media(max-width:560px){.nav-links .btn{padding:9px 12px;font-size:10px}.logo{font-size:13px;letter-spacing:.14em}.hide-sm{display:none}}
 
-  /* Gold stays — pops against chrome */
-  --gold:#C9963E;
-  --gold-light:#E8C97A;
-  --gold-dim:rgba(201,150,62,.12);
-
-  /* Status */
-  --fail:#E05555;
-  --pass:#4CAF82;
-
-  /* Type */
-  --white:#FFFFFF;
-  --muted:#6a6a6a;
-  --muted-hi:#9e9e9e;
-
-  --ease-expo:cubic-bezier(0.16,1,0.3,1);
-}
-
-html{scroll-behavior:smooth}
-body{
-  font-family:'Jost',sans-serif;
-  background:var(--ink);
-  color:var(--white);
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-  cursor:none;
-}
-
-/* ── NOISE GRAIN (subtle) ── */
-#grain{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:0.035}
-
-/* ── CUSTOM CURSOR ── */
-#cursor-dot,#cursor-ring{position:fixed;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}
-#cursor-dot{width:5px;height:5px;background:var(--gold);transition:transform .12s var(--ease-expo),opacity .2s}
-#cursor-ring{width:34px;height:34px;border:1.5px solid rgba(200,200,200,.3);transition:width .3s var(--ease-expo),height .3s var(--ease-expo),border-color .3s,opacity .2s}
-body.cursor-hover #cursor-dot{transform:translate(-50%,-50%) scale(3);opacity:.3}
-body.cursor-hover #cursor-ring{width:56px;height:56px;border-color:rgba(200,200,200,.6)}
-body.cursor-click #cursor-dot{transform:translate(-50%,-50%) scale(.5)}
-
-/* ── CHROME TEXT GRADIENT ── */
-.chrome-text{
-  background:linear-gradient(135deg,#f0f0f0 0%,#c0c0c0 35%,#e8e8e8 55%,#909090 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-
-/* ── FACET TEXTURE (disco ball grid) ── */
-.facets::after{
-  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  background-image:
-    repeating-linear-gradient(0deg,transparent 0px,transparent 22px,rgba(255,255,255,.022) 22px,rgba(255,255,255,.022) 23px),
-    repeating-linear-gradient(90deg,transparent 0px,transparent 22px,rgba(255,255,255,.022) 22px,rgba(255,255,255,.022) 23px);
-}
-
-/* ── NAV ── */
-nav{
-  position:fixed;top:0;left:0;right:0;z-index:100;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 52px;height:64px;
-  background:rgba(8,8,8,.92);backdrop-filter:blur(24px);
-  border-bottom:1px solid rgba(200,200,200,.07);
-  transition:border-color .4s,box-shadow .4s;
-}
-nav.scrolled{
-  border-bottom-color:rgba(200,200,200,.12);
-  box-shadow:0 1px 0 rgba(255,255,255,.04),0 8px 40px rgba(0,0,0,.7);
-}
-.nav-logo{
-  font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700;
-  letter-spacing:5px;text-transform:uppercase;text-decoration:none;
-  background:linear-gradient(135deg,#f0f0f0,#909090);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  display:flex;align-items:center;
-}
-.nav-logo-accent{
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.nav-links{display:flex;gap:32px;align-items:center}
-.nav-link{
-  font-size:9.5px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;
-  color:var(--muted);text-decoration:none;transition:color .2s;position:relative;
-}
-.nav-link::after{
-  content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,var(--ch-mid),transparent);
-  transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease-expo);
-}
-.nav-link:hover{color:var(--ch-hi)}
-.nav-link:hover::after{transform:scaleX(1)}
-.nav-cta-pill{
-  font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
-  color:var(--ink);background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid));
-  padding:11px 24px;text-decoration:none;display:inline-block;
-  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
-  transition:filter .2s;
-}
-.nav-cta-pill:hover{filter:brightness(1.1)}
-
-/* ── HERO ── */
-.hero{
-  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
-  padding:140px 52px 100px;position:relative;overflow:hidden;
-}
-/* Subtle facet grid behind hero */
-.hero::after{
-  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  background-image:
-    repeating-linear-gradient(0deg,transparent 0px,transparent 64px,rgba(255,255,255,.012) 64px,rgba(255,255,255,.012) 65px),
-    repeating-linear-gradient(90deg,transparent 0px,transparent 64px,rgba(255,255,255,.012) 64px,rgba(255,255,255,.012) 65px);
-}
-.hero-glow{
-  position:absolute;inset:0;pointer-events:none;
-  background:
-    radial-gradient(ellipse 55% 55% at 80% 42%,rgba(200,200,200,.04) 0%,transparent 65%),
-    radial-gradient(ellipse 40% 40% at 15% 80%,rgba(201,150,62,.04) 0%,transparent 55%);
-}
-.hero-inner{position:relative;z-index:1;max-width:1200px;display:flex;align-items:center;gap:80px}
-.hero-copy{flex:1}
-.hero-eyebrow{
-  display:flex;align-items:center;gap:16px;margin-bottom:32px;
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3.5px;color:var(--muted-hi);text-transform:uppercase;
-  opacity:0;
-}
-.eyebrow-line{height:1px;width:0;background:linear-gradient(90deg,var(--ch-mid),transparent);flex-shrink:0}
-.hero-title{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(52px,7.5vw,96px);
-  font-weight:300;line-height:.98;
-  margin-bottom:12px;overflow:hidden;
-}
-.hero-title-line{display:block;overflow:hidden;padding-bottom:.08em}
-.hero-title-word{
-  display:inline-block;transform:translateY(110%);opacity:0;
-  background:linear-gradient(135deg,#f0f0f0 0%,#c8c8c8 40%,#e4e4e4 60%,#969696 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.hero-title-word.gold-word{
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.hero-rule{width:0;height:1px;background:linear-gradient(90deg,var(--ch-mid),transparent);margin:28px 0;opacity:0}
-.hero-body{
-  font-size:15px;font-weight:300;line-height:1.85;
-  color:rgba(255,255,255,.5);max-width:520px;
-  margin-bottom:44px;opacity:0;
-}
-.hero-body strong{color:rgba(255,255,255,.8);font-weight:400}
-.hero-actions{display:flex;gap:14px;flex-wrap:wrap;opacity:0}
-
-/* ── SCAN SURFACE (canvas) ── */
-.hero-visual{
-  flex-shrink:0;width:460px;height:340px;
-  position:relative;opacity:0;
-}
-#disco-canvas{
-  width:100%;height:100%;display:block;
-  border:1px solid rgba(200,200,200,.08);
-  box-shadow:
-    0 0 60px rgba(0,0,0,.7),
-    0 0 0 1px rgba(200,200,200,.04);
+/* HERO — scroll-driven scene */
+.hero{position:relative;height:280vh}
+.hero-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-copy{position:absolute;left:var(--edge);top:clamp(96px,14vh,140px);z-index:2;max-width:min(980px,88vw);pointer-events:none;transition:opacity .4s}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel-2);display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--steel-2)}
+h1{font-family:var(--mono);font-weight:500;font-size:clamp(40px,6.4vw,104px);line-height:.98;letter-spacing:-.05em;font-variation-settings:"wdth" 78;color:var(--steel);max-width:13ch}
+h1 .dim{color:var(--mute)}
+.hero-sub{max-width:520px;margin-top:28px;font-size:clamp(16px,1.35vw,19px);color:var(--steel-2);pointer-events:auto}
+.hero-sub b{color:var(--steel);font-weight:700}
+.hero-cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;pointer-events:auto}
+.scroll-hint{position:absolute;left:var(--edge);bottom:28px;z-index:2;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;gap:14px;align-items:center}
+.scroll-hint .bar{width:120px;height:1px;background:var(--line-2);position:relative;overflow:hidden}
+.scroll-hint .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--signal)}
+/* the signature detail: the audit stamp */
+.stamp{position:absolute;z-index:3;left:var(--edge);bottom:clamp(64px,10vh,100px);width:min(400px,calc(100vw - 2*var(--pad)));font-family:var(--mono);font-size:11px;line-height:1.9;letter-spacing:.02em;background:rgba(7,9,12,.88);border:1px solid var(--line-2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.stamp.on{opacity:1;transform:none}
+.hero-sub,.hero-cta{transition:opacity .4s}
+.hero.stamped .hero-sub,.hero.stamped .hero-cta{opacity:0;pointer-events:none}
+.stamp-head{display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--mute);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.stamp-body{padding:12px 16px 14px}
+.stamp-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:3px 0}
+.stamp-row:last-child{border:0}
+.stamp-row span:first-child{color:var(--mute)}
+.stamp-row span:last-child{color:var(--steel);text-align:right}
+.stamp .fail{color:var(--signal)!important;font-weight:600}
+.stamp-row.typed span:last-child{visibility:hidden}
+.stamp-row.typed.show span:last-child{visibility:visible}
+@media(max-width:760px){
+  .hero{height:240vh}
+  .hero-copy{top:92px}
+  .hero-sub{font-size:15px;margin-top:18px}
+  .hero-cta{margin-top:20px}
+  .stamp{top:96px;bottom:auto;font-size:10px;line-height:1.75}
+  .hero.stamped .hero-copy{opacity:0}
+  h1{font-size:clamp(38px,11vw,52px)}
+  .scroll-hint{bottom:20px}
 }
 
-/* ── BUTTONS ── */
-.btn-gold{
-  display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:2.5px;
-  text-transform:uppercase;color:var(--ink);
-  background:linear-gradient(135deg,var(--gold-light),var(--gold),#a07020);
-  padding:15px 36px;text-decoration:none;border:none;cursor:none;
-  transition:filter .2s,box-shadow .3s;position:relative;overflow:hidden;
-  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
-}
-.btn-gold::before{
-  content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
-  transition:left .5s var(--ease-expo);
-}
-.btn-gold:hover::before{left:130%}
-.btn-gold:hover{filter:brightness(1.1);box-shadow:0 0 40px rgba(201,150,62,.2)}
-.btn-chrome{
-  display:inline-block;font-size:10.5px;font-weight:500;letter-spacing:2.5px;
-  text-transform:uppercase;color:var(--ch-hi);background:transparent;
-  padding:15px 36px;text-decoration:none;
-  border:1px solid rgba(200,200,200,.2);
-  cursor:none;transition:border-color .2s,background .2s,color .2s;
-  position:relative;overflow:hidden;
-}
-.btn-chrome::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(135deg,rgba(200,200,200,.08),transparent);
-  opacity:0;transition:opacity .3s;
-}
-.btn-chrome:hover{border-color:rgba(200,200,200,.4);color:var(--white)}
-.btn-chrome:hover::before{opacity:1}
-/* Legacy alias */
-.btn-outline{
-  display:inline-block;font-size:10.5px;font-weight:500;letter-spacing:2.5px;
-  text-transform:uppercase;color:var(--ch-hi);background:transparent;
-  padding:15px 36px;text-decoration:none;
-  border:1px solid rgba(200,200,200,.18);
-  cursor:none;transition:border-color .2s,background .2s;
-  position:relative;overflow:hidden;
-}
-.btn-outline:hover{border-color:rgba(200,200,200,.4);background:rgba(200,200,200,.04)}
+/* CREDENTIALS */
+.creds{border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;z-index:1;background:var(--ink)}
+.creds .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;padding-top:20px;padding-bottom:20px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--steel-2);justify-content:space-between}
+.creds b{color:var(--steel);font-weight:600}
+.creds .win{color:var(--steel)}
+.creds .win::before{content:"■ ";color:var(--signal)}
 
-/* ── STATS BENTO ── */
-.stats-bento{
-  display:grid;grid-template-columns:1.2fr 1fr 1fr;
-  gap:1px;background:rgba(200,200,200,.06);
-  border-top:1px solid rgba(200,200,200,.07);
-  border-bottom:1px solid rgba(200,200,200,.07);
-}
-.bento-stat{
-  background:var(--ink-surface);
-  padding:52px 48px;
-  position:relative;overflow:hidden;
-}
-.bento-stat::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,rgba(200,200,200,.18),transparent);
-  transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease-expo);
-}
-.bento-stat.revealed::before{transform:scaleX(1)}
-/* Subtle facets */
-.bento-stat::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background-image:
-    repeating-linear-gradient(0deg,transparent 0,transparent 28px,rgba(255,255,255,.015) 28px,rgba(255,255,255,.015) 29px),
-    repeating-linear-gradient(90deg,transparent 0,transparent 28px,rgba(255,255,255,.015) 28px,rgba(255,255,255,.015) 29px);
-}
-.bento-stat-bg{
-  position:absolute;inset:0;opacity:0;
-  background:radial-gradient(ellipse 60% 60% at 20% 80%,rgba(200,200,200,.03),transparent);
-  transition:opacity .6s;
-}
-.bento-stat:hover .bento-stat-bg{opacity:1}
-.stat-number{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(52px,5vw,72px);
-  font-weight:600;line-height:1;margin-bottom:12px;
-  letter-spacing:-1px;
-  background:linear-gradient(135deg,#f0f0f0,#b0b0b0 40%,#e0e0e0 70%,#808080);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  position:relative;z-index:1;
-}
-/* First stat gets gold number */
-.bento-stat:first-child .stat-number{
-  background:linear-gradient(135deg,var(--fail) 0%,#c03030 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.stat-label{font-size:13px;font-weight:400;color:var(--white);margin-bottom:6px;line-height:1.4;position:relative;z-index:1}
-.stat-source{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--muted);letter-spacing:1px;position:relative;z-index:1}
+/* SECTIONS */
+section{scroll-margin-top:40px;position:relative;z-index:1;padding:clamp(90px,13vw,170px) 0}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:28px;display:flex;align-items:center;gap:14px}
+.label b{color:var(--signal);font-weight:500}
+h2{font-family:var(--mono);font-weight:500;font-size:clamp(30px,4.6vw,64px);line-height:1.02;letter-spacing:-.04em;font-variation-settings:"wdth" 82;max-width:16ch}
+h2 .dim{color:var(--mute)}
+.lede{max-width:600px;margin-top:24px;color:var(--steel-2);font-size:18px}
+h3{font-family:var(--mono);font-weight:500;font-size:15px;letter-spacing:-.01em;line-height:1.35}
 
-/* ── SECTION BASE ── */
-section{padding:110px 52px}
-.section-label{
-  font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:4px;
-  color:var(--muted-hi);text-transform:uppercase;
-  margin-bottom:20px;display:flex;align-items:center;gap:14px;
-}
-.section-label-line{height:1px;width:40px;background:linear-gradient(90deg,var(--ch-mid),transparent);flex-shrink:0}
-h2.stitle{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(34px,4.5vw,58px);
-  font-weight:300;line-height:1.08;
-  background:linear-gradient(135deg,#f0f0f0,#c0c0c0 50%,#e0e0e0);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  max-width:680px;margin-bottom:24px;
-}
-h2.stitle em{
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  font-style:italic;
-}
-.sbody{font-size:15px;font-weight:300;line-height:1.85;color:rgba(255,255,255,.45);max-width:540px}
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
 
-/* ── SCROLL REVEAL ── */
-.reveal{opacity:0;transform:translateY(32px);transition:opacity .8s var(--ease-expo),transform .8s var(--ease-expo)}
-.reveal.visible{opacity:1;transform:translateY(0)}
-.reveal-d1{transition-delay:.08s}.reveal-d2{transition-delay:.16s}.reveal-d3{transition-delay:.26s}.reveal-d4{transition-delay:.38s}
-
-/* ── PROBLEM ── */
-#problem{background:var(--ink-surface)}
-.problem-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;margin-top:64px;align-items:start}
-.problem-points{display:flex;flex-direction:column;gap:0}
-.problem-point{
-  display:flex;gap:24px;padding:24px 0;
-  border-bottom:1px solid rgba(200,200,200,.055);
-  position:relative;
-}
-.problem-point:first-child{border-top:1px solid rgba(200,200,200,.055)}
-.problem-num{
-  font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;
-  color:rgba(200,200,200,.2);line-height:1;flex-shrink:0;width:36px;padding-top:2px;
-  transition:color .3s;
-}
-.problem-point:hover .problem-num{color:var(--ch-mid)}
-.problem-text h4{font-size:12px;font-weight:600;color:var(--ch-hi);margin-bottom:7px;letter-spacing:.4px;text-transform:uppercase}
-.problem-text p{font-size:12px;color:var(--muted-hi);line-height:1.75}
-.proof-stack{display:flex;flex-direction:column;gap:14px;position:sticky;top:80px}
-
-/* Chrome proof cards */
-.proof-card{
-  padding:28px 30px;
-  background:var(--ink-card);
-  border:1px solid var(--ch-border);
-  position:relative;overflow:hidden;
-  transition:border-color .4s;
-}
-.proof-card::before{
-  content:'';position:absolute;top:0;left:0;width:100%;height:1px;
-  background:linear-gradient(90deg,rgba(200,200,200,.15),transparent);
-  transform:scaleY(0);transform-origin:top;transition:transform .6s var(--ease-expo);
-}
-.proof-card::after{
-  content:'';position:absolute;top:0;left:0;bottom:0;width:2px;
-  background:linear-gradient(180deg,rgba(200,200,200,.25),transparent);
-  transform:scaleY(0);transform-origin:top;transition:transform .6s var(--ease-expo);
-}
-.proof-card.revealed::before,.proof-card.revealed::after{transform:scaleY(1)}
-.proof-card:hover{border-color:rgba(200,200,200,.18)}
-.proof-big{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:600;line-height:1;margin-bottom:6px}
-.proof-label{font-size:12px;color:rgba(255,255,255,.55);margin-bottom:4px}
-.proof-src{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--muted);letter-spacing:.5px}
-.proof-tag{
-  font-family:'DM Mono',monospace;font-size:8px;
-  color:var(--ink);
-  background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid));
-  padding:3px 8px;display:inline-block;margin-top:10px;letter-spacing:1px;
+/* PROBLEM */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:70px}
+.stat{padding:34px 28px 34px 0;border-right:1px solid var(--line)}
+.stat+.stat{padding-left:28px}
+.stat:last-child{border-right:0}
+.stat-n{font-family:var(--mono);font-size:clamp(40px,5.4vw,76px);font-weight:400;letter-spacing:-.05em;font-variation-settings:"wdth" 78;line-height:1}
+.stat-n.red{color:var(--signal)}
+.stat-l{margin-top:14px;color:var(--steel-2);font-size:15px}
+.stat-s{margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.04em}
+.points{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin-top:80px;border-top:1px solid var(--line)}
+.point{padding:34px 40px 34px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:48px 1fr;gap:6px}
+.point:nth-child(even){padding-left:40px;padding-right:0;border-left:1px solid var(--line)}
+.point-n{font-family:var(--mono);font-size:11px;color:var(--mute);padding-top:3px}
+.point p{color:var(--steel-2);margin-top:10px;font-size:16px}
+@media(max-width:760px){
+  .stats{grid-template-columns:1fr}
+  .stat,.stat+.stat{padding:26px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .points{grid-template-columns:1fr}
+  .point,.point:nth-child(even){padding:28px 0;border-left:0}
 }
 
-/* ── PIPELINE ── */
-#solution{background:var(--ink)}
-.pipeline-track{
-  margin-top:60px;
-  display:grid;grid-template-columns:repeat(5,1fr);
-  border:1px solid var(--ch-border);
-  overflow:hidden;position:relative;
-}
-/* Top chrome rail */
-.pipeline-track::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(200,200,200,.2),rgba(200,200,200,.2),transparent);
-  pointer-events:none;z-index:1;
-}
-.pipe-step{
-  padding:36px 22px;border-right:1px solid var(--ch-border);
-  transition:background .4s;cursor:none;position:relative;overflow:hidden;
-}
-.pipe-step:last-child{border-right:none}
-.pipe-step:hover{background:rgba(200,200,200,.025)}
-/* Specular on hover */
-.pipe-step::after{
-  content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);
-  transition:left .6s var(--ease-expo);pointer-events:none;
-}
-.pipe-step:hover::after{left:150%}
-.pipe-step.active-step{
-  background:rgba(201,150,62,.04);
-  border-top:1px solid rgba(201,150,62,.35);
-}
-.pipe-n{font-family:'DM Mono',monospace;font-size:8px;color:var(--muted-hi);letter-spacing:2px;margin-bottom:16px;display:block}
-.pipe-icon{font-size:24px;margin-bottom:14px;display:block}
-.pipe-title{font-size:11.5px;font-weight:600;color:var(--ch-hi);margin-bottom:10px;letter-spacing:.3px}
-.pipe-detail{font-size:10.5px;color:var(--muted-hi);line-height:1.7}
-.pipe-tech{font-family:'DM Mono',monospace;font-size:8px;color:var(--gold);margin-top:14px;letter-spacing:.5px;line-height:1.6}
+/* PIPELINE — scroll rail */
+.pipe{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,6vw,100px);margin-top:60px}
+.pipe-left{position:sticky;top:110px;align-self:start}
+.pipe-count{font-family:var(--mono);font-size:clamp(90px,14vw,200px);line-height:.85;letter-spacing:-.07em;font-variation-settings:"wdth" 75;color:var(--steel);font-weight:300}
+.pipe-count small{font-size:.22em;color:var(--mute);letter-spacing:0;margin-left:6px}
+.pipe-now{margin-top:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel-2)}
+.pipe-steps{position:relative;padding-left:34px}
+.rail{position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line-2)}
+.rail i{position:absolute;left:0;top:0;width:1px;height:0;background:var(--signal);box-shadow:0 0 12px var(--signal)}
+.step{padding:28px 0 60px;opacity:.32;transition:opacity .4s}
+.step.active{opacity:1}
+.step::before{content:"";position:absolute;left:-4px;width:9px;height:9px;border-radius:50%;background:var(--ink);border:1px solid var(--line-2);margin-top:5px;transition:all .3s}
+.step.active::before{background:var(--signal);border-color:var(--signal)}
+.step-n{font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.1em}
+.step h3{font-size:clamp(18px,2vw,24px);margin-top:8px;letter-spacing:-.03em}
+.step p{color:var(--steel-2);margin-top:12px;max-width:520px;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--steel-2);border:1px solid var(--line-2);padding:5px 9px}
+.formula{margin-top:16px;font-family:var(--mono);font-size:13px;color:var(--steel);background:var(--ink-2);border-left:2px solid var(--signal);padding:12px 16px;overflow-x:auto;white-space:nowrap}
+@media(max-width:860px){.pipe{grid-template-columns:minmax(0,1fr)}.pipe-left{position:relative;top:0}.pipe-count{font-size:84px}}
 
-/* ── MOAT BENTO ── */
-.moat-bento{
-  display:grid;
-  grid-template-columns:1.4fr 1fr;
-  grid-template-rows:auto auto;
-  gap:12px;margin-top:60px;
-}
-.moat-card{
-  padding:36px 32px;
-  background:var(--ink-card);
-  border:1px solid var(--ch-border);
-  position:relative;overflow:hidden;
-  transition:border-color .4s,transform .4s;
-  cursor:none;
-}
-/* Chrome facets on moat cards */
-.moat-card::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background-image:
-    repeating-linear-gradient(0deg,transparent 0,transparent 22px,rgba(255,255,255,.018) 22px,rgba(255,255,255,.018) 23px),
-    repeating-linear-gradient(90deg,transparent 0,transparent 22px,rgba(255,255,255,.018) 22px,rgba(255,255,255,.018) 23px);
-}
-/* Top specular edge */
-.moat-card::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(200,200,200,.12),transparent);
-}
-.moat-card:hover{border-color:rgba(200,200,200,.18);transform:translateY(-2px)}
-.moat-card-wide{grid-column:1/-1}
-.moat-shimmer{
-  position:absolute;top:0;left:-100%;width:60%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.03),transparent);
-  transition:left .7s var(--ease-expo);pointer-events:none;
-}
-.moat-card:hover .moat-shimmer{left:140%}
-.moat-tag{
-  font-family:'DM Mono',monospace;font-size:8px;
-  color:var(--ink);background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid));
-  padding:4px 9px;letter-spacing:1.5px;display:inline-block;margin-bottom:18px;
-  position:relative;z-index:1;
-}
-.moat-title{
-  font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;
-  background:linear-gradient(135deg,#f0f0f0,#b0b0b0);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  margin-bottom:12px;line-height:1.2;position:relative;z-index:1;
-}
-.moat-body{font-size:11.5px;color:var(--muted-hi);line-height:1.75;position:relative;z-index:1}
-.moat-card-wide .moat-inner{display:grid;grid-template-columns:1fr 1fr;gap:48px}
-.moat-stat-row{display:flex;gap:32px;margin-top:20px;position:relative;z-index:1}
-.moat-stat-item .msn{
-  font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;line-height:1;
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.moat-stat-item .msl{font-size:10px;color:var(--muted);margin-top:4px}
+/* RECORD */
+.record{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);margin-top:64px;align-items:start}
+.film{position:relative;border:1px solid var(--line-2);background:#000}
+.film video{display:block;width:100%;height:auto}
+.film-cap{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;flex-wrap:wrap}
+.film-cap .rec::before{content:"● ";color:var(--signal)}
+.log{font-family:var(--mono);font-size:12px;line-height:2;border:1px solid var(--line-2);background:var(--ink-2)}
+.log-head{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;color:var(--mute);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.log-body{padding:14px 18px 18px}
+.log-line{display:grid;grid-template-columns:118px 1fr;gap:10px;border-bottom:1px dashed var(--line)}
+.log-line:last-child{border:0}
+.log-line span:first-child{color:var(--mute)}
+.log-line .fail{color:var(--signal);font-weight:600}
+.verdict{display:flex;align-items:baseline;gap:16px;padding:22px 18px;border-top:1px solid var(--line)}
+.verdict-big{font-family:var(--mono);font-size:44px;letter-spacing:-.05em;color:var(--signal);font-variation-settings:"wdth" 78;line-height:1}
+.verdict-note{font-family:var(--body);font-size:14px;color:var(--steel-2);line-height:1.45}
+.record-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+@media(max-width:900px){.record{grid-template-columns:minmax(0,1fr)}.log-line{grid-template-columns:100px 1fr}}
 
-/* ── VIDEO SECTION ── */
-#in-action{background:var(--ink-surface)}
-.video-theater{
-  margin-top:56px;
-  border:1px solid var(--ch-border);
-  overflow:hidden;
-  box-shadow:0 0 80px rgba(0,0,0,.7),0 0 0 1px rgba(200,200,200,.04);
-}
-.theater-bar{
-  background:rgba(18,18,18,.95);
-  border-bottom:1px solid var(--ch-border);
-  padding:13px 18px;display:flex;align-items:center;gap:8px;
-  position:relative;
-}
-/* Chrome top line */
-.theater-bar::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(200,200,200,.18),transparent);
-}
-.t-dot{width:9px;height:9px;border-radius:50%}
-.theater-title{font-family:'DM Mono',monospace;font-size:9px;color:var(--ch-mid);letter-spacing:2px;margin-left:6px}
-.theater-url{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--muted);margin-left:auto;letter-spacing:.5px}
-.theater-video{width:100%;display:block;background:var(--ink);max-height:70vh;object-fit:cover}
-.theater-footer{
-  background:rgba(12,12,12,.9);border-top:1px solid var(--ch-border);
-  padding:16px 20px;display:flex;align-items:center;flex-wrap:wrap;gap:24px;
-}
-.theater-meta{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--muted);letter-spacing:.5px;line-height:2}
-.theater-meta span{color:var(--ch-mid)}
-.theater-meta .fail-tag{color:var(--fail)}
-.video-ctas{display:flex;gap:12px;margin-top:40px}
+/* MODEL CARD */
+.card2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line-2);margin-top:64px}
+.card2>div{padding:clamp(24px,3.5vw,44px)}
+.card2>div+div{border-left:1px solid var(--line-2)}
+.card2 .label{margin-bottom:22px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px}
+.kv-n{font-family:var(--mono);font-size:clamp(24px,2.6vw,34px);letter-spacing:-.04em;font-variation-settings:"wdth" 80}
+.kv-l{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.list{list-style:none}
+.list li{padding:12px 0 12px 26px;border-top:1px solid var(--line);position:relative;color:var(--steel-2);font-size:15.5px}
+.list li::before{content:"+";position:absolute;left:0;font-family:var(--mono);color:var(--steel)}
+.list.not li::before{content:"×";color:var(--signal)}
+.list li b{color:var(--steel)}
+@media(max-width:860px){.card2{grid-template-columns:1fr}.card2>div+div{border-left:0;border-top:1px solid var(--line-2)}}
 
-/* ── DEMO ── */
-#demo{background:var(--ink)}
-.demo-layout{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:56px}
-.demo-terminal{
-  border:1px solid var(--ch-border);overflow:hidden;
-  background:var(--ink-card);
-  position:relative;
-}
-/* Chrome facets on terminal */
-.demo-terminal::after{
-  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  background-image:
-    repeating-linear-gradient(0deg,transparent 0,transparent 22px,rgba(255,255,255,.014) 22px,rgba(255,255,255,.014) 23px),
-    repeating-linear-gradient(90deg,transparent 0,transparent 22px,rgba(255,255,255,.014) 22px,rgba(255,255,255,.014) 23px);
-}
-.terminal-bar{
-  background:rgba(20,20,20,.98);border-bottom:1px solid var(--ch-border);
-  padding:12px 16px;display:flex;align-items:center;gap:7px;
-  position:relative;z-index:1;
-}
-.terminal-bar::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(200,200,200,.15),transparent);
-}
-.t-btn{width:9px;height:9px;border-radius:50%}
-.terminal-title{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--ch-mid);letter-spacing:2px;margin-left:5px}
-.drop-zone{
-  padding:36px 28px;min-height:240px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  border:2px dashed rgba(200,200,200,.12);margin:18px;text-align:center;cursor:none;
-  transition:border-color .3s,background .3s;position:relative;z-index:1;
-}
-.drop-zone:hover,.drop-zone.drag-over{border-color:rgba(200,200,200,.3);background:rgba(200,200,200,.02)}
-.drop-icon{font-size:32px;opacity:.4;margin-bottom:14px}
-.drop-text{font-size:13px;color:var(--muted-hi);margin-bottom:5px}
-.drop-sub{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--muted);letter-spacing:1px}
-.spin-box{padding:48px 28px;text-align:center;position:relative;z-index:1}
-.spinner{
-  width:28px;height:28px;
-  border:1.5px solid rgba(200,200,200,.1);border-top-color:rgba(200,200,200,.6);
-  border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 14px;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-.spin-label{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--ch-mid);letter-spacing:2px;margin-bottom:6px}
-.spin-file{font-size:11px;color:var(--muted)}
-.result-area{padding:18px 20px;position:relative;z-index:1}
-.verdict-row{
-  display:flex;align-items:center;gap:14px;
-  padding:16px 18px;margin-bottom:12px;
-}
-.verdict-row.pass{background:rgba(76,175,130,.06);border-left:2px solid var(--pass)}
-.verdict-row.fail{background:rgba(224,85,85,.06);border-left:2px solid var(--fail)}
-.verdict-icon{font-size:26px}
-.verdict-main{font-size:14px;font-weight:600;color:var(--ch-hi);margin-bottom:2px}
-.verdict-sub{font-size:9.5px;color:var(--muted)}
-.verdict-conf{
-  font-family:'DM Mono',monospace;font-size:20px;margin-left:auto;
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.defect-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.defect-chip{
-  font-family:'DM Mono',monospace;font-size:8.5px;padding:3px 8px;
-  border:1px solid rgba(224,85,85,.25);color:var(--fail);
-  background:rgba(224,85,85,.05);letter-spacing:.5px;
-}
-.audit-pre{
-  font-family:'DM Mono',monospace;font-size:8.5px;color:var(--muted);
-  background:rgba(0,0,0,.4);padding:14px;border:1px solid rgba(255,255,255,.04);line-height:2;
-}
-.ak{color:var(--ch-lo)}.av{color:var(--ch-mid)}.apass{color:var(--pass)}.afail{color:var(--fail)}
-.reset-link{margin-top:12px;font-size:9.5px;padding:9px 16px;display:inline-block}
-.demo-info{display:flex;flex-direction:column;gap:14px}
-.info-card{
-  padding:22px 24px;
-  background:var(--ink-card);
-  border:1px solid var(--ch-border);
-  position:relative;overflow:hidden;
-}
-.info-card::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(200,200,200,.1),transparent);
-}
-.info-card h4{
-  font-family:'DM Mono',monospace;font-size:8.5px;
-  background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;
-}
-.defect-list{display:flex;flex-direction:column;gap:8px}
-.defect-item{display:flex;align-items:center;gap:10px;font-size:11.5px;color:rgba(255,255,255,.55)}
-.defect-dot{width:4px;height:4px;background:var(--ch-lo);flex-shrink:0}
-.chip-row{display:flex;gap:6px;flex-wrap:wrap}
-.info-chip{
-  font-family:'DM Mono',monospace;font-size:8px;padding:4px 8px;
-  border:1px solid rgba(200,200,200,.12);color:var(--ch-mid);letter-spacing:.5px;
-}
-.info-p{font-size:11px;color:var(--muted-hi);line-height:1.75;margin-top:10px}
-.info-p a{color:var(--gold);text-decoration:none}
-.info-p a:hover{color:var(--gold-light)}
-.open-app-bar{
-  margin-top:40px;padding:28px 32px;
-  background:var(--ink-card);
-  border:1px solid var(--ch-border);
-  display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
-  position:relative;overflow:hidden;
-}
-.open-app-bar::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(200,200,200,.16),transparent);
-}
-.open-app-text h4{
-  font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;
-  background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  margin-bottom:5px;
-}
-.open-app-text p{font-size:12px;color:var(--muted-hi);line-height:1.6}
+/* FIT */
+.fit{display:grid;grid-template-columns:repeat(3,1fr);margin-top:60px;border-top:1px solid var(--line)}
+.fit>div{padding:30px 30px 30px 0;border-right:1px solid var(--line)}
+.fit>div+div{padding-left:30px}
+.fit>div:last-child{border-right:0}
+.fit .who{font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.fit p{color:var(--steel-2);margin-top:10px;font-size:15.5px}
+.fit .us h3{color:var(--steel)}
+.fit .us .who{color:var(--signal)}
+@media(max-width:860px){.fit{grid-template-columns:1fr}.fit>div,.fit>div+div{padding:26px 0;border-right:0;border-bottom:1px solid var(--line)}}
 
-/* ── CONTACT ── */
-#contact{background:var(--ink-surface)}
-#ethics{background:var(--ink);padding:6rem 2rem;text-align:center}
-#ethics .section-sub{color:var(--muted-hi);font-size:1rem;line-height:1.7}
-.contact-layout{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:64px}
-.contact-left h3{
-  font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;
-  background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  margin-bottom:14px;
-}
-.contact-left p{font-size:13px;color:var(--muted-hi);line-height:1.85;margin-bottom:22px}
-.check-list{display:flex;flex-direction:column;gap:9px}
-.check-item{font-size:12px;color:rgba(255,255,255,.6);display:flex;gap:10px;line-height:1.55}
-.check-item::before{content:'✓';color:var(--pass);font-weight:700;flex-shrink:0;margin-top:1px}
-.contact-form{display:flex;flex-direction:column;gap:14px}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.form-group{display:flex;flex-direction:column;gap:5px}
-.form-lbl{
-  font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2.5px;
-  background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  text-transform:uppercase;
-}
-.form-input,.form-select,.form-ta{
-  background:rgba(255,255,255,.03);
-  border:1px solid rgba(200,200,200,.1);
-  color:var(--white);padding:13px 14px;
-  font-family:'Jost',sans-serif;font-size:13px;
-  outline:none;transition:border-color .2s,background .2s;width:100%;
-}
-.form-input:focus,.form-select:focus,.form-ta:focus{
-  border-color:rgba(200,200,200,.3);background:rgba(255,255,255,.04);
-}
-.form-input::placeholder{color:rgba(160,160,160,.25)}
-.form-ta{resize:vertical;min-height:88px}
-.form-select option{background:var(--ink-card)}
-.form-btn{
-  background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid),#888);
-  color:var(--ink);border:none;
-  padding:16px 32px;font-family:'Jost',sans-serif;
-  font-size:10.5px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
-  cursor:none;transition:filter .2s;align-self:flex-start;
-  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
-}
-.form-btn:hover:not(:disabled){filter:brightness(1.1)}
-.form-btn:disabled{opacity:.5;cursor:not-allowed}
-.form-ok{
-  background:rgba(76,175,130,.06);border:1px solid rgba(76,175,130,.18);
-  padding:20px 24px;color:var(--pass);font-size:13px;line-height:1.7;
-}
-.form-ok a{color:var(--gold)}
-
-/* ── FOOTER ── */
-footer{
-  background:var(--ink);border-top:1px solid rgba(200,200,200,.07);
-  padding:36px 52px;display:flex;justify-content:space-between;align-items:center;
-  position:relative;
-}
-footer::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(200,200,200,.12),transparent);
-}
-.footer-logo{
-  font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;
-  letter-spacing:5px;margin-bottom:5px;
-  background:linear-gradient(135deg,var(--ch-hi),var(--ch-lo));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.footer-logo span{
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-}
-.footer-tag{font-size:10px;color:var(--muted);line-height:1.5;max-width:300px}
-.footer-right{font-size:10px;color:var(--muted);text-align:right;line-height:2}
-.footer-right a{color:var(--muted);text-decoration:none;transition:color .2s}
-.footer-right a:hover{color:var(--ch-mid)}
-
-/* ── RESPONSIVE ── */
-@media(max-width:1200px){
-  .hero-visual{display:none}
-  .hero-inner{display:block}
-}
-@media(max-width:1024px){
-  nav{padding:0 24px}
-  .nav-links{gap:20px}
-  section{padding:80px 24px}
-  .hero{padding:110px 24px 80px}
-  .stats-bento{grid-template-columns:1fr}
-  .problem-layout,.contact-layout{grid-template-columns:1fr}
-  .pipeline-track{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto}
-  .pipe-step:nth-child(2n){border-right:none}
-  .moat-bento{grid-template-columns:1fr}
-  .moat-card-wide .moat-inner{grid-template-columns:1fr}
-  .demo-layout{grid-template-columns:1fr}
-  footer{flex-direction:column;gap:20px;padding:28px 24px;text-align:center}
-  .footer-right{text-align:center}
-  .open-app-bar{flex-direction:column}
-  body{cursor:auto}
-  #cursor-dot,#cursor-ring{display:none}
-}
-@media(max-width:600px){
-  .hero-title{font-size:44px}
-  .pipeline-track{grid-template-columns:1fr}
-  .pipe-step{border-right:none}
-  .form-row{grid-template-columns:1fr}
-}
-
-/* ── ROI SIMULATOR ─────────────────────────────────────────────────────── */
-#roi-simulator{padding:140px 0 120px;border-top:1px solid var(--ch-border)}
-.roi-company-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:48px 0 40px}
-@media(max-width:900px){.roi-company-grid{grid-template-columns:repeat(2,1fr)}}
-.roi-pill{
-  background:var(--ink-card);border:1px solid var(--ch-border);border-radius:8px;
-  padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s;text-align:left;
-  width:100%;
-}
-.roi-pill:hover{border-color:var(--ch-border-hi);background:var(--ink-card-2)}
-.roi-pill.active{border-color:var(--gold);background:var(--gold-dim)}
-.roi-pill-ticker{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:.08em;margin-bottom:4px}
-.roi-pill-name{font-size:11px;color:var(--ch-mid);line-height:1.3}
-.roi-profile{
-  background:var(--ink-card);border:1px solid var(--ch-border-hi);border-radius:12px;
-  padding:32px;margin-bottom:32px;display:none;
-}
-.roi-profile.visible{display:block;animation:fadeUp .4s var(--ease-expo) both}
-.roi-profile-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;gap:16px;flex-wrap:wrap}
-.roi-profile-ticker-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:.1em;margin-bottom:6px}
-.roi-profile-company-name{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ch-hi)}
-.roi-fda-badge{
-  background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.3);border-radius:6px;
-  padding:6px 12px;font-size:10px;color:#E05555;font-family:'DM Mono',monospace;
-  letter-spacing:.06em;white-space:nowrap;align-self:flex-start;
-}
-.roi-metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-@media(max-width:800px){.roi-metrics-grid{grid-template-columns:repeat(2,1fr)}}
-.roi-metric{background:var(--ink-card-2);border-radius:8px;padding:16px 14px}
-.roi-metric-label{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;font-family:'DM Mono',monospace}
-.roi-metric-value{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ch-hi);min-height:28px}
-.roi-metric-sub{font-size:9px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace}
-.roi-note-line{font-size:11px;color:var(--ch-lo);margin-top:6px;line-height:1.5}
-.roi-source-cite{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:4px;opacity:.7}
-.roi-savings-heading{
-  font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);
-  letter-spacing:.1em;text-transform:uppercase;margin:28px 0 14px;
-}
-.roi-savings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
-@media(max-width:700px){.roi-savings-grid{grid-template-columns:1fr}}
-.roi-savings-card{
-  background:var(--ink-card-2);border:1px solid var(--ch-border);border-radius:10px;
-  padding:24px;position:relative;overflow:hidden;transition:border-color .2s;
-}
-.roi-savings-card::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(201,150,62,.2),transparent);
-}
-.roi-savings-card.primary{border-color:rgba(201,150,62,.4)}
-.roi-savings-card.primary::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.roi-year-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
-.roi-savings-total{
-  font-family:'Cormorant Garamond',serif;font-size:32px;
-  background:linear-gradient(135deg,var(--ch-hi) 0%,var(--gold-light) 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-  margin-bottom:10px;min-height:40px;
-}
-.roi-savings-breakdown{font-size:10px;color:var(--muted);line-height:1.8;font-family:'DM Mono',monospace}
-.roi-savings-pct{font-size:9px;color:var(--gold);margin-top:8px;font-family:'DM Mono',monospace;letter-spacing:.04em}
-.roi-assumptions{
-  background:transparent;border:1px solid var(--ch-border);border-radius:10px;margin-bottom:28px;
-}
-.roi-assumptions-toggle{
-  width:100%;background:none;border:none;padding:16px 20px;display:flex;
-  justify-content:space-between;align-items:center;cursor:pointer;
-  color:var(--ch-lo);font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.1em;
-  text-transform:uppercase;
-}
-.roi-toggle-arrow{transition:transform .25s;color:var(--gold)}
+/* ROI */
+.roi-company-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:48px}
+.roi-pill{font-family:var(--mono);background:transparent;border:1px solid var(--line-2);color:var(--steel-2);padding:10px 14px;cursor:pointer;text-align:left;transition:all .2s}
+.roi-pill:hover{border-color:var(--steel-2);color:var(--steel)}
+.roi-pill.active{background:var(--steel);color:var(--ink);border-color:var(--steel)}
+.roi-pill-ticker{font-size:12px;font-weight:600;letter-spacing:.04em}
+.roi-pill-name{font-size:9.5px;opacity:.75;margin-top:2px;font-family:var(--body);letter-spacing:0}
+.roi-profile{margin-top:28px;border:1px solid var(--line-2);background:var(--ink-2);display:none}
+.roi-profile.visible{display:block}
+.roi-profile-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:24px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.roi-profile-ticker-label{font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.1em}
+.roi-profile-company-name{font-family:var(--mono);font-size:clamp(20px,2.4vw,28px);letter-spacing:-.03em;margin-top:4px}
+.roi-fda-badge{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--signal);border:1px solid rgba(255,74,54,.4);background:var(--signal-soft);padding:6px 10px}
+.roi-metrics-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.roi-metric{padding:22px 28px;border-right:1px solid var(--line)}
+.roi-metric:last-child{border-right:0}
+.roi-metric-label{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.roi-metric-value{font-family:var(--mono);font-size:clamp(22px,2.4vw,30px);letter-spacing:-.04em;margin-top:8px}
+.roi-metric-sub{font-family:var(--mono);font-size:9.5px;color:var(--mute-2);margin-top:6px}
+.roi-note-line{padding:16px 28px 0;color:var(--steel-2);font-size:14.5px;border-top:1px solid var(--line)}
+.roi-source-cite{padding:6px 28px 18px;font-family:var(--mono);font-size:10px;color:var(--mute)}
+.roi-savings-heading{padding:18px 28px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel-2);border-top:1px solid var(--line)}
+.roi-savings-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.roi-savings-card{padding:24px 28px;border-right:1px solid var(--line)}
+.roi-savings-card:last-child{border-right:0}
+.roi-savings-card.primary{background:rgba(213,222,231,.035)}
+.roi-year-label{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.roi-savings-total{font-family:var(--mono);font-size:clamp(30px,3.6vw,46px);letter-spacing:-.05em;font-variation-settings:"wdth" 78;margin-top:8px;color:var(--steel)}
+.roi-savings-breakdown{font-size:13.5px;color:var(--steel-2);margin-top:8px;line-height:1.55}
+.roi-savings-pct{font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:10px}
+.roi-assumptions{border-top:1px solid var(--line)}
+.roi-assumptions-toggle{width:100%;display:flex;justify-content:space-between;background:transparent;border:0;color:var(--steel-2);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:18px 28px;cursor:pointer}
+.roi-toggle-arrow{transition:transform .3s}
 .roi-assumptions-toggle.open .roi-toggle-arrow{transform:rotate(180deg)}
-.roi-assumptions-body{display:none;padding:0 20px 20px}
+.roi-assumptions-body{display:none;padding:0 28px 18px}
 .roi-assumptions-body.open{display:block}
-.roi-assumption-row{
-  display:grid;grid-template-columns:20px 1fr auto;gap:12px;
-  padding:10px 0;border-bottom:1px solid var(--ch-border);font-size:11px;align-items:start;
-}
-.roi-assumption-row:last-child{border-bottom:none}
-.roi-assumption-n{font-family:'DM Mono',monospace;color:var(--gold);padding-top:1px}
-.roi-assumption-text{color:var(--ch-lo);line-height:1.55}
-.roi-assumption-src{color:var(--muted);font-family:'DM Mono',monospace;font-size:9px;white-space:nowrap;padding-top:2px}
-.roi-analysis-wrap{text-align:center}
-.roi-analysis-btn{
-  display:inline-flex;align-items:center;gap:10px;
-  background:linear-gradient(135deg,rgba(201,150,62,.12),rgba(201,150,62,.04));
-  border:1px solid rgba(201,150,62,.5);color:var(--gold);
-  font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;
-  padding:14px 32px;border-radius:8px;cursor:pointer;
-  transition:background .25s,box-shadow .25s;text-transform:uppercase;
-}
-.roi-analysis-btn:hover:not(:disabled){
-  background:linear-gradient(135deg,rgba(201,150,62,.22),rgba(201,150,62,.08));
-  box-shadow:0 0 24px rgba(201,150,62,.15);
-}
-.roi-analysis-btn:disabled{opacity:.45;cursor:not-allowed}
-.roi-analysis-output{
-  background:var(--ink-card);border:1px solid var(--ch-border-hi);border-radius:10px;
-  padding:28px;margin-top:20px;text-align:left;display:none;
-}
-.roi-analysis-output.visible{display:block;animation:fadeUp .35s var(--ease-expo) both}
-.roi-analysis-header{
-  display:flex;align-items:center;gap:12px;margin-bottom:16px;
-  padding-bottom:14px;border-bottom:1px solid var(--ch-border);flex-wrap:wrap;
-}
-.roi-analysis-badge{
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;color:var(--gold);
-  background:var(--gold-dim);border:1px solid rgba(201,150,62,.3);
-  padding:3px 10px;border-radius:4px;text-transform:uppercase;
-}
-.roi-analysis-model-tag{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-left:auto}
-.roi-analysis-text{
-  font-size:13px;line-height:1.8;color:var(--ch-mid);
-  white-space:pre-wrap;font-family:'Jost',sans-serif;
-}
-.roi-disclaimer{
-  font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;
-  margin-top:20px;padding:12px 16px;background:rgba(255,255,255,.02);
-  border-radius:6px;border-left:2px solid var(--ch-deep);text-align:left;
-  line-height:1.6;
-}
-@keyframes roi-pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.roi-spin{animation:roi-pulse .9s ease infinite;display:inline-block}
-@media(max-width:600px){
-  .roi-company-grid{grid-template-columns:1fr 1fr}
-  .roi-savings-grid{grid-template-columns:1fr}
+.roi-assumption-row{display:grid;grid-template-columns:28px 1fr 170px;gap:14px;padding:12px 0;border-top:1px dashed var(--line);font-size:14px;color:var(--steel-2)}
+.roi-assumption-n{font-family:var(--mono);color:var(--mute)}
+.roi-assumption-src{font-family:var(--mono);font-size:10px;color:var(--mute);text-align:right}
+.roi-analysis-wrap{padding:22px 28px 28px;border-top:1px solid var(--line)}
+.roi-analysis-btn{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--steel);color:var(--ink);border:0;padding:14px 20px;cursor:pointer;display:inline-flex;gap:10px;align-items:center}
+.roi-analysis-btn:disabled{opacity:.6;cursor:wait}
+.roi-spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.roi-analysis-output{display:none;margin-top:18px;border:1px solid var(--line-2)}
+.roi-analysis-output.visible{display:block}
+.roi-analysis-header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.roi-analysis-text{padding:16px;white-space:pre-wrap;font-size:15px;color:var(--steel-2)}
+.roi-disclaimer{margin-top:16px;font-size:12.5px;color:var(--mute);max-width:820px}
+@media(max-width:860px){
   .roi-metrics-grid{grid-template-columns:1fr 1fr}
+  .roi-metric:nth-child(2){border-right:0}
+  .roi-metric:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .roi-savings-grid{grid-template-columns:1fr}
+  .roi-savings-card{border-right:0;border-bottom:1px solid var(--line)}
+  .roi-assumption-row{grid-template-columns:24px 1fr}
+  .roi-assumption-src{grid-column:2;text-align:left}
+}
+
+/* PRINCIPLES */
+.principles{display:grid;grid-template-columns:repeat(3,1fr);margin-top:64px;border-top:1px solid var(--line)}
+.pr{padding:34px 34px 40px 0;border-bottom:1px solid var(--line)}
+.pr:not(:nth-child(3n)){border-right:1px solid var(--line)}
+.pr:not(:nth-child(3n+1)){padding-left:34px}
+.pr-n{font-family:var(--mono);font-size:12px;color:var(--signal);letter-spacing:.1em}
+.pr h3{margin-top:14px;font-size:17px}
+.pr p{margin-top:12px;color:var(--steel-2);font-size:15px}
+.adr{margin-top:44px;font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.02em}
+.adr a{color:var(--steel-2)}
+@media(max-width:900px){
+  .principles{grid-template-columns:1fr}
+  .pr,.pr:not(:nth-child(3n+1)){padding:28px 0;border-right:0!important}
+}
+
+/* PILOT */
+.pilot{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(30px,6vw,90px);margin-top:60px}
+.pilot p{color:var(--steel-2);margin-top:16px}
+.checks{list-style:none;margin-top:28px}
+.checks li{padding:13px 0 13px 28px;border-top:1px solid var(--line);position:relative;font-size:15.5px}
+.checks li::before{content:"✓";position:absolute;left:0;font-family:var(--mono);color:var(--pass);font-size:13px}
+.form{border:1px solid var(--line-2);background:var(--ink-2);padding:clamp(22px,3vw,36px)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.fg label{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.fg input,.fg select,.fg textarea{background:var(--ink);border:1px solid var(--line-2);color:var(--steel);font-family:var(--body);font-size:16px;padding:12px 14px;border-radius:0;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+.fg select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--steel-2)}
+.fg textarea{min-height:110px;resize:vertical}
+.form .btn-solid{width:100%;justify-content:center;border:0;margin-top:4px}
+.form-ok{padding:20px 0;color:var(--steel-2)}
+.form-ok strong{color:var(--steel)}
+@media(max-width:860px){.pilot{grid-template-columns:1fr}.frow{grid-template-columns:1fr;gap:0}}
+
+/* FOOTER */
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:56px 0 44px}
+footer .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:40px}
+.f-big{font-family:var(--mono);font-size:clamp(48px,9vw,120px);letter-spacing:-.06em;font-variation-settings:"wdth" 75;line-height:.9;color:var(--ink-3);-webkit-text-stroke:1px var(--line-2);margin-top:30px;grid-column:1/-1}
+.f-tag{color:var(--steel-2);font-size:15px;max-width:420px;margin-top:14px}
+.f-links{font-family:var(--mono);font-size:11px;line-height:2.1;color:var(--mute);text-align:right}
+.f-links a{color:var(--steel-2);text-decoration:none}
+.f-links a:hover{color:var(--steel)}
+@media(max-width:760px){footer .wrap{grid-template-columns:1fr}.f-links{text-align:left}}
+
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
 
-<!-- GRAIN -->
-<svg id="grain" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-  <filter id="fn"><feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-  <rect width="100%" height="100%" filter="url(#fn)"/>
-</svg>
-
-<!-- CURSOR -->
-<div id="cursor-dot"></div>
-<div id="cursor-ring"></div>
-
-<!-- NAV -->
-<nav id="main-nav">
-  <a href="#home" class="nav-logo">COSM<span class="nav-logo-accent">A</span>S</a>
+<nav id="nav">
+  <a href="#top" class="logo"><i></i>COSMAS</a>
   <div class="nav-links">
-    <a href="#problem" class="nav-link">Problem</a>
-    <a href="#solution" class="nav-link">Solution</a>
-    <a href="#in-action" class="nav-link">See It Work</a>
-    <a href="#roi-simulator" class="nav-link">ROI Model</a>
-    <a href="#contact" class="nav-link">Pilot</a>
-    <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" class="nav-cta-pill" style="background:transparent;border:1px solid rgba(200,200,200,.22);color:var(--ch-mid);margin-right:6px">GitHub ↗</a>
-    <a href="https://cosmas-damian.duckdns.org" target="_blank" class="nav-cta-pill">Open App →</a>
+    <a href="#problem">Problem</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#record">Inspection #60</a>
+    <a href="#roi">Business case</a>
+    <a href="#pilot">Pilot</a>
+    <a href="https://cosmas-damian.duckdns.org" target="_blank" rel="noopener" class="btn btn-solid">Open DAMIAN ↗</a>
   </div>
 </nav>
 
-<!-- HERO -->
-<section id="home" class="hero">
-  <div class="hero-glow"></div>
-  <div class="hero-inner">
+<!-- HERO: one subject, scroll-driven -->
+<header class="hero" id="top">
+  <div class="hero-stick">
+    <canvas id="scene" aria-hidden="true"></canvas>
     <div class="hero-copy">
-      <div class="hero-eyebrow" id="hero-eyebrow">
-        <div class="eyebrow-line" id="eyebrow-line"></div>
-        SIC 3841 &nbsp;·&nbsp; Surgical Instruments &nbsp;·&nbsp; AI Quality Control
-      </div>
-      <h1 class="hero-title">
-        <span class="hero-title-line">
-          <span class="hero-title-word">The&nbsp;</span><span class="hero-title-word">defect&nbsp;</span><span class="hero-title-word">that&nbsp;</span><span class="hero-title-word">reaches</span>
-        </span>
-        <span class="hero-title-line">
-          <span class="hero-title-word">the&nbsp;</span><span class="hero-title-word gold-word">operating&nbsp;room</span>
-        </span>
-        <span class="hero-title-line">
-          <span class="hero-title-word">costs&nbsp;</span><span class="hero-title-word">more&nbsp;</span><span class="hero-title-word">than&nbsp;</span><span class="hero-title-word">a&nbsp;factory.</span>
-        </span>
-      </h1>
-      <div class="hero-rule" id="hero-rule"></div>
-      <p class="hero-body" id="hero-body">
-        A <strong>five-step agentic inspection pipeline</strong> — two-stage YOLOv8 vision (custom-trained on 10,764 industrial metal defect images, mAP50 0.764), Claude AI reasoning, and a built-in QMSR audit trail. Live on AWS. Real inference. Real compliance.
-      </p>
-      <div class="hero-actions" id="hero-actions">
-        <a href="https://cosmas-damian.duckdns.org" target="_blank" class="btn-gold magnetic">Open the Application →</a>
-        <a href="#in-action" class="btn-chrome magnetic">Watch It Work</a>
+      <div class="eyebrow">SIC 3841 · Surgical instruments</div>
+      <h1>AI inspection for surgical instruments.</h1>
+      <p class="hero-sub"><b>DAMIAN</b> finds the defect, cites the regulation and writes the audit record before the instrument reaches the operating room. <b>The inspector makes the final call.</b></p>
+      <div class="hero-cta">
+        <a href="https://cosmas-damian.duckdns.org" target="_blank" rel="noopener" class="btn btn-solid">Open the application ↗</a>
+        <a href="#record" class="btn hide-sm">See a real inspection</a>
       </div>
     </div>
-    <!-- SCAN SURFACE -->
-    <div class="hero-visual" id="hero-visual">
-      <canvas id="disco-canvas" width="460" height="340"></canvas>
+
+    <div class="stamp" id="stamp" aria-label="Inspection record 60">
+      <div class="stamp-head"><span>Audit record · DHR</span><span>#60</span></div>
+      <div class="stamp-body">
+        <div class="stamp-row typed"><span>instrument</span><span>needle_holder</span></div>
+        <div class="stamp-row typed"><span>defect</span><span>corrosion</span></div>
+        <div class="stamp-row typed"><span>crs</span><span class="fail">192.5 · HIGH</span></div>
+        <div class="stamp-row typed"><span>verdict</span><span class="fail">FAIL</span></div>
+        <div class="stamp-row typed"><span>action</span><span>quarantine</span></div>
+        <div class="stamp-row typed"><span>cites</span><span>21 CFR 820 · ISO 7153-1 · ASTM A967</span></div>
+        <div class="stamp-row typed"><span>decision</span><span>pending inspector</span></div>
+      </div>
     </div>
-  </div>
-</section>
 
-<!-- COMPETITION STRIP -->
-<div style="background:rgba(201,150,62,.07);border-top:1px solid rgba(201,150,62,.15);border-bottom:1px solid rgba(201,150,62,.15);padding:10px 52px;display:flex;align-items:center;justify-content:center;gap:36px;flex-wrap:wrap;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.08em;color:var(--ch-mid)">
-  <span style="color:var(--gold);font-weight:500;letter-spacing:.12em">CUA AI VIBE CODING COMPETITION 2026</span>
-  <span style="opacity:.4">·</span>
-  <span><strong style="color:var(--white)">10,764</strong> Training Images</span>
-  <span style="opacity:.4">·</span>
-  <span><strong style="color:var(--white)">5-Tool</strong> Agentic Loop</span>
-  <span style="opacity:.4">·</span>
-  <span><strong style="color:var(--white)">mAP50 0.764</strong> Defect Model</span>
-  <span style="opacity:.4">·</span>
-  <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" style="color:var(--gold);text-decoration:none;letter-spacing:.1em">VIEW REPO ↗</a>
-</div>
+    <div class="scroll-hint"><span>Scroll to inspect</span><span class="bar"><i id="hint-bar"></i></span></div>
+  </div>
+</header>
 
-<!-- STATS -->
-<div class="stats-bento">
-  <div class="bento-stat reveal">
-    <div class="bento-stat-bg"></div>
-    <div class="stat-number" data-count="3934" data-decimals="0">0</div>
-    <div class="stat-label">Medical device recalls, FY 2020–2024</div>
-    <div class="stat-source">U.S. GAO Report GAO-26-107619</div>
-  </div>
-  <div class="bento-stat reveal reveal-d1">
-    <div class="bento-stat-bg"></div>
-    <div class="stat-number" style="font-size:clamp(40px,4vw,60px)" data-count="8.6" data-decimals="1" data-prefix="+" data-suffix="%">0%</div>
-    <div class="stat-label">Recall rate increase in 2024 alone</div>
-    <div class="stat-source">Sedgwick Recall Index 2024</div>
-  </div>
-  <div class="bento-stat reveal reveal-d2">
-    <div class="bento-stat-bg"></div>
-    <div class="stat-number" data-count="600" data-decimals="0" data-prefix="$" data-suffix="M">$0M</div>
-    <div class="stat-label">Average cost per major product recall</div>
-    <div class="stat-source">McKinsey &amp; Company</div>
+<div class="creds">
+  <div class="wrap">
+    <span class="win">Winner, CUA AI Vibe Coding Competition 2026</span>
+    <span><b>10,764</b> training images</span>
+    <span><b>mAP50 0.764</b> defect model</span>
+    <span><b>5-step</b> agent loop</span>
+    <span>Live on <b>AWS</b></span>
+    <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" rel="noopener">Open source ↗</a>
   </div>
 </div>
 
 <!-- PROBLEM -->
 <section id="problem">
-  <div class="section-label reveal"><div class="section-label-line"></div>The Problem</div>
-  <h2 class="stitle reveal reveal-d1">Manual inspection is <em>failing</em> at scale.</h2>
-  <div class="problem-layout">
-    <div>
-      <p class="sbody reveal reveal-d2">Surgical instrument manufacturers rely on human visual inspection before instruments reach hospitals. The failure rate, the audit gap, and the recall cost all point to the same structural problem.</p>
-      <div class="problem-points" style="margin-top:36px">
-        <div class="problem-point reveal reveal-d1">
-          <div class="problem-num">01</div>
-          <div class="problem-text">
-            <h4>Fatigue degrades accuracy</h4>
-            <p>Inspector accuracy drops measurably after two hours. The same defect passes the morning shift and fails the afternoon shift. There is no reproducible baseline.</p>
-          </div>
-        </div>
-        <div class="problem-point reveal reveal-d2">
-          <div class="problem-num">02</div>
-          <div class="problem-text">
-            <h4>Micro-defects are invisible to the naked eye</h4>
-            <p>Cracks under 0.1mm, early-stage corrosion, and surface porosity — the defects most likely to cause OR failure — require magnification and controlled lighting that manual inspection cannot consistently apply at line speed.</p>
-          </div>
-        </div>
-        <div class="problem-point reveal reveal-d3">
-          <div class="problem-num">03</div>
-          <div class="problem-text">
-            <h4>Audit trails are built on paper</h4>
-            <p>FDA's new QMSR (effective Feb 2, 2026) requires retrieval-ready, immutable, event-linked inspection records. Manual paper logs cannot satisfy this standard under audit.</p>
-          </div>
-        </div>
-        <div class="problem-point reveal reveal-d4">
-          <div class="problem-num">04</div>
-          <div class="problem-text">
-            <h4>Recall costs dwarf prevention costs</h4>
-            <p>A single major recall costs $600M on average. The all-in cost to deploy DAMIAN on one line: $203K. The math is not complicated.</p>
-          </div>
-        </div>
+  <div class="wrap">
+    <div class="label rv"><b>01</b> The problem</div>
+    <h2 class="rv d1">Manual inspection doesn't scale. <span class="dim">The regulation changed anyway.</span></h2>
+    <p class="lede rv d2">Surgical instruments are still checked by eye before they ship to hospitals. The failure rate, the gaps in the audit trail and the cost of a recall all trace back to that.</p>
+
+    <div class="stats">
+      <div class="stat rv">
+        <div class="stat-n red">3,934</div>
+        <div class="stat-l">Medical device recalls, FY2020–2024</div>
+        <div class="stat-s">U.S. GAO, GAO-26-107619</div>
+      </div>
+      <div class="stat rv d1">
+        <div class="stat-n">+8.6%</div>
+        <div class="stat-l">Increase in recalls in 2024 alone</div>
+        <div class="stat-s">Sedgwick Recall Index 2024</div>
+      </div>
+      <div class="stat rv d2">
+        <div class="stat-n" style="white-space:nowrap">Feb ’26</div>
+        <div class="stat-l">FDA's QMSR took effect, requiring retrieval-ready, event-linked inspection records</div>
+        <div class="stat-s">21 CFR Part 820 · CP 7382.850</div>
       </div>
     </div>
-    <div class="proof-stack">
-      <div class="proof-card reveal reveal-d1">
-        <div class="proof-big" style="color:var(--fail)">3,934</div>
-        <div class="proof-label">Device recalls in 5 years</div>
-        <div class="proof-src">U.S. GAO Report GAO-26-107619</div>
-        <div class="proof-tag">PATIENT SAFETY CRISIS</div>
+
+    <div class="points">
+      <div class="point rv"><div class="point-n">01</div><div><h3>Fatigue degrades accuracy</h3><p>Inspector accuracy drops after hours on the line. A defect the morning shift catches can pass in the afternoon, and there is no reproducible baseline.</p></div></div>
+      <div class="point rv d1"><div class="point-n">02</div><div><h3>Micro-defects are hard to see</h3><p>Cracks under 0.1 mm, early corrosion and surface porosity are the defects most likely to fail in the OR. Finding them takes magnification and controlled light that manual checks can't apply consistently at line speed.</p></div></div>
+      <div class="point rv"><div class="point-n">03</div><div><h3>Audit trails are still on paper</h3><p>Under the QMSR, inspection evidence has to be immutable and linked to the event. Paper logs struggle to meet that standard in an audit.</p></div></div>
+      <div class="point rv d1"><div class="point-n">04</div><div><h3>Recalls cost far more than prevention</h3><p>A major product recall averages $600M across industries (McKinsey). An estimated all-in deployment on one inspection line costs about $203K.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section id="pipeline" style="padding-top:40px">
+  <div class="wrap">
+    <div class="label rv"><b>02</b> The pipeline</div>
+    <h2 class="rv d1">From photo to audit record <span class="dim">in five agent steps.</span></h2>
+    <p class="lede rv d2">At each step, Claude reasons over the detections, the regulatory context and the risk score for that specific instrument. No step follows a hard-coded rule tree.</p>
+
+    <div class="pipe">
+      <div class="pipe-left">
+        <div class="pipe-count"><span id="pipe-num">01</span><small>/05</small></div>
+        <div class="pipe-now" id="pipe-name">Image quality check</div>
       </div>
-      <div class="proof-card reveal reveal-d2">
-        <div class="proof-big" style="background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">$600M</div>
-        <div class="proof-label">Average cost per major recall</div>
-        <div class="proof-src">McKinsey &amp; Company</div>
-        <div class="proof-tag">PREVENTION ROI: 2,900%</div>
-      </div>
-      <div class="proof-card reveal reveal-d3" style="border-color:rgba(200,200,200,.1)">
-        <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted-hi);letter-spacing:2px;margin-bottom:10px">QMSR EFFECTIVE</div>
-        <div class="proof-big" style="font-size:44px;background:linear-gradient(135deg,var(--ch-hi),var(--ch-mid));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Feb 2,<br/>2026</div>
-        <div class="proof-label" style="margin-top:8px;font-size:11px">FDA Quality Management System Regulation now in effect. Manufacturers must produce defensible, event-linked inspection evidence under Compliance Program 7382.850.</div>
+      <div class="pipe-steps" id="pipe-steps">
+        <div class="rail"><i id="rail-fill"></i></div>
+        <div class="step" data-n="01" data-name="Image quality check">
+          <div class="step-n">STEP 01</div>
+          <h3>Image quality check</h3>
+          <p>Before running inference, Claude vision checks resolution, framing and lighting and scores the image from 0 to 100. Unusable images are rejected rather than guessed at.</p>
+          <div class="tags"><span class="tag">CLAUDE VISION</span><span class="tag">SCORE 0–100</span><span class="tag">PRE-SCREEN</span></div>
+        </div>
+        <div class="step" data-n="02" data-name="Two-stage vision scan">
+          <div class="step-n">STEP 02</div>
+          <h3>Two-stage vision scan</h3>
+          <p>YOLOv8n first identifies which of six instrument types is in the image. YOLOv8s then looks for surface defects: cracks, corrosion, scratches and porosity.</p>
+          <div class="tags"><span class="tag">YOLOV8N · 6 CLASSES</span><span class="tag">YOLOV8S · 4 DEFECTS</span><span class="tag">mAP50 0.764</span></div>
+        </div>
+        <div class="step" data-n="03" data-name="Regulatory context">
+          <div class="step-n">STEP 03</div>
+          <h3>Regulatory context</h3>
+          <p>Each detected defect is mapped to the FDA and ISO standards that apply. This step returns a severity baseline, the recall likelihood and the sterilization risk.</p>
+          <div class="tags"><span class="tag">21 CFR PART 820</span><span class="tag">ISO 7153-1</span><span class="tag">ASTM A967</span></div>
+        </div>
+        <div class="step" data-n="04" data-name="Composite risk score">
+          <div class="step-n">STEP 04</div>
+          <h3>Composite risk score</h3>
+          <p>Risk is scored with an FMEA-based formula and classified as PASS, FLAGGED or FAIL. A HIGH score triggers a quarantine recommendation.</p>
+          <div class="formula">CRS = S × O × D × P(recall | defect) × trend</div>
+        </div>
+        <div class="step" data-n="05" data-name="Audit record">
+          <div class="step-n">STEP 05</div>
+          <h3>Audit record</h3>
+          <p>DAMIAN writes an immutable record: inspection ID, timestamp, image hash, model version, verdict, Claude's reasoning and operator ID. The record maps to the Device History Record requirements.</p>
+          <div class="tags"><span class="tag">QMSR §820</span><span class="tag">21 CFR PART 11</span><span class="tag">ISO 13485</span></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SOLUTION -->
-<section id="solution">
-  <div class="section-label reveal"><div class="section-label-line"></div>How It Works</div>
-  <h2 class="stitle reveal reveal-d1">Five steps. Upload to <em>audit log</em> in under 2 seconds.</h2>
-  <p class="sbody reveal reveal-d2">A fully agentic inspection pipeline — no scripted logic, no hardcoded rules. Claude reasons about each instrument independently using YOLO scan output, regulatory context, and risk scoring.</p>
+<!-- REAL RECORD -->
+<section id="record" style="padding-top:60px">
+  <div class="wrap">
+    <div class="label rv"><b>03</b> A real inspection</div>
+    <h2 class="rv d1">Inspection #60. <span class="dim">A corroded needle holder.</span></h2>
+    <p class="lede rv d2">This is an unedited screen recording of the live application, alongside the record it produced.</p>
 
-  <div class="pipeline-track reveal reveal-d1">
-    <div class="pipe-step">
-      <span class="pipe-n">01</span>
-      <span class="pipe-icon">🔍</span>
-      <div class="pipe-title">Image Quality Check</div>
-      <div class="pipe-detail">Claude vision pre-screens for resolution, framing, and lighting before committing to inference. Scores 0–100. Rejects unusable inputs.</div>
-      <div class="pipe-tech">CLAUDE VISION · SCORE 0–100 · PRE-SCREEN</div>
-    </div>
-    <div class="pipe-step active-step">
-      <span class="pipe-n">02</span>
-      <span class="pipe-icon">⚡</span>
-      <div class="pipe-title">YOLOv8 Vision Scan</div>
-      <div class="pipe-detail">Two-stage architecture: YOLOv8n classifies the instrument type (6 classes) first, then YOLOv8s runs surface defect detection. Stage 2 was custom-trained on 10,764 industrial metal images — cracks, corrosion, scratches, porosity. mAP50: 0.764.</div>
-      <div class="pipe-tech">YOLOV8N + YOLOV8S · 5 DEFECT CLASSES · mAP50 0.764</div>
-    </div>
-    <div class="pipe-step">
-      <span class="pipe-n">03</span>
-      <span class="pipe-icon">📋</span>
-      <div class="pipe-title">Regulatory Context</div>
-      <div class="pipe-detail">Maps detected defect to applicable FDA and ISO standard. Returns severity baseline, recall probability, and sterilization risk per 21 CFR 820.80(c).</div>
-      <div class="pipe-tech">21 CFR PART 820 · ISO 7153-1 · ASTM A967</div>
-    </div>
-    <div class="pipe-step">
-      <span class="pipe-n">04</span>
-      <span class="pipe-icon">⚖️</span>
-      <div class="pipe-title">Composite Risk Score</div>
-      <div class="pipe-detail">FMEA formula: CRS = S × O × D × P(recall|defect) × trend. Classifies PASS / FLAGGED / FAIL. HIGH risk triggers quarantine.</div>
-      <div class="pipe-tech">FMEA · CRS · RISK CLASSIFICATION</div>
-    </div>
-    <div class="pipe-step">
-      <span class="pipe-n">05</span>
-      <span class="pipe-icon">📁</span>
-      <div class="pipe-title">Audit Log &amp; Report</div>
-      <div class="pipe-detail">Immutable record: inspection ID, timestamp, image hash, model version, verdict, Claude reasoning, operator ID — mapped to QMSR §820.45 DHR.</div>
-      <div class="pipe-tech">21 CFR PART 820 · ISO 13485 · 21 CFR PART 11</div>
-    </div>
-  </div>
-
-  <!-- MOAT -->
-  <div style="margin-top:100px">
-    <div class="section-label reveal"><div class="section-label-line"></div>Why Cosmas</div>
-    <h2 class="stitle reveal reveal-d1">The competitive <em>moat</em></h2>
-    <p class="sbody reveal reveal-d2">Three capabilities no incumbent — Cognex, Keyence, Teledyne, Landing AI, Instrumental, or any AI-native challenger — ships together in a single system.</p>
-
-    <div class="moat-bento">
-      <div class="moat-card moat-card-wide reveal reveal-d1">
-        <div class="moat-shimmer"></div>
-        <div class="moat-inner">
-          <div>
-            <div class="moat-tag">DOMAIN-SPECIFIC TRAINING</div>
-            <div class="moat-title">How the Model Was Built</div>
-            <div class="moat-body">Cosmas uses a two-stage YOLOv8 pipeline trained from scratch for this domain. <strong style="color:var(--ch-hi)">Stage 1 (YOLOv8n):</strong> instrument type classifier fine-tuned on real surgical instrument images — identifies 6 instrument classes before any defect analysis runs. <strong style="color:var(--ch-hi)">Stage 2 (YOLOv8s):</strong> custom-trained surface defect detector. Surgical instruments are surgical-grade stainless steel — the defect morphology (cracks, corrosion, porosity, surface scratches) follows the same physics as industrial metal surfaces. Training data: 10,764 labeled images drawn from NEU Surface Defect Database, a Rust Corrosion dataset, NEU Steel Kaggle, and a Synthetic Industrial set. Trained in Google Colab for 77 epochs with early stopping (patience = 20). The model converged at epoch 57. mAP50: 0.764. This is not a general-purpose object detector repurposed for QC — it was trained specifically for this failure mode taxonomy.</div>
-            <div class="moat-stat-row">
-              <div class="moat-stat-item"><div class="msn">10,764</div><div class="msl">Training images</div></div>
-              <div class="moat-stat-item"><div class="msn">0.764</div><div class="msl">mAP50 score</div></div>
-              <div class="moat-stat-item"><div class="msn">57</div><div class="msl">Epochs to convergence</div></div>
-            </div>
+    <div class="record">
+      <div class="film rv">
+        <video autoplay muted loop playsinline preload="metadata">
+          <source src="cosmas-demo-cropped.mp4" type="video/mp4">
+        </video>
+        <div class="film-cap"><span class="rec">Screen recording · live app</span><span>cosmas-damian.duckdns.org</span></div>
+      </div>
+      <div class="rv d1">
+        <div class="log">
+          <div class="log-head"><span>inspection_record</span><span>#60</span></div>
+          <div class="log-body">
+            <div class="log-line"><span>instrument</span><span>needle_holder</span></div>
+            <div class="log-line"><span>defect</span><span>corrosion</span></div>
+            <div class="log-line"><span>model</span><span>yolov8s_defect_v3.pt</span></div>
+            <div class="log-line"><span>agent_steps</span><span>5</span></div>
+            <div class="log-line"><span>analysis</span><span>737 ms</span></div>
+            <div class="log-line"><span>crs</span><span class="fail">192.5 (HIGH)</span></div>
+            <div class="log-line"><span>citations</span><span>21 CFR 820.88(c) · ISO 7153-1 · ASTM A967</span></div>
+            <div class="log-line"><span>action</span><span>quarantine</span></div>
           </div>
-          <div>
-            <div class="moat-tag">AGENTIC AI REASONING</div>
-            <div class="moat-title">Claude Doesn't Just Classify — It Reasons</div>
-            <div class="moat-body">Each inspection produces a full written analysis: FDA citation, FMEA risk score, recommended action, regulatory note, and sterilization risk flag. Designed to augment human judgment, not replace it. Every result is auditable, explainable, and defensible under FDA inspection.</div>
+          <div class="verdict">
+            <div class="verdict-big">FAIL</div>
+            <div class="verdict-note">This is a recommendation. A QC inspector confirms it before anything leaves the line.</div>
           </div>
         </div>
-      </div>
-      <div class="moat-card reveal reveal-d2">
-        <div class="moat-shimmer"></div>
-        <div class="moat-tag">BUILT-IN COMPLIANCE</div>
-        <div class="moat-title">Native QMSR Audit Trail</div>
-        <div class="moat-body">Compliance is a byproduct of the inspection — not a separate workflow. Every event auto-generates a 21 CFR Part 820-compliant, Part 11-signed record. Audit-ready from day one.</div>
-      </div>
-      <div class="moat-card reveal reveal-d3">
-        <div class="moat-shimmer"></div>
-        <div class="moat-tag">LIVE ON AWS</div>
-        <div class="moat-title">Deployed. Not a Prototype.</div>
-        <div class="moat-body">Running on EC2 with HTTPS, nginx, systemd, and a full inspection history database. The GitHub repo has 65+ commits documenting every decision. This is a real system.</div>
+        <div class="record-cta">
+          <a href="https://cosmas-damian.duckdns.org" target="_blank" rel="noopener" class="btn btn-solid">Run your own inspection ↗</a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- IN ACTION -->
-<section id="in-action">
-  <div class="section-label reveal"><div class="section-label-line"></div>Live System</div>
-  <h2 class="stitle reveal reveal-d1">See <em>Damian</em> work on a real inspection.</h2>
-  <p class="sbody reveal reveal-d2">Inspection #60. A needle holder with corrosion. Five agent steps, 737ms analysis time. Claude cites 21 CFR 820.88(c), ISO 7153-1, ASTM A967. Verdict: <span style="color:var(--fail);font-weight:500">FAIL</span>. CRS: 192.5 HIGH. Recommended action: quarantine.</p>
+<!-- MODEL CARD -->
+<section id="model" style="padding-top:60px">
+  <div class="wrap">
+    <div class="label rv"><b>04</b> Model card</div>
+    <h2 class="rv d1">What the model is. <span class="dim">What it isn't.</span></h2>
 
-  <div class="video-theater reveal reveal-d2">
-    <div class="theater-bar">
-      <div class="t-dot" style="background:#E05555"></div>
-      <div class="t-dot" style="background:var(--gold)"></div>
-      <div class="t-dot" style="background:var(--pass)"></div>
-      <span class="theater-title">DAMIAN — Inspection Terminal</span>
-      <span class="theater-url">cosmas-damian.duckdns.org</span>
-    </div>
-    <video class="theater-video" autoplay muted loop playsinline>
-      <source src="cosmas-demo-cropped.mp4" type="video/mp4">
-    </video>
-    <div class="theater-footer">
-      <div class="theater-meta">
-        Inspection <span>#60</span> &nbsp;·&nbsp; Instrument: <span>needle_holder</span> &nbsp;·&nbsp; Defect: <span>corrosion</span> &nbsp;·&nbsp; Verdict: <span class="fail-tag">FAIL</span><br>
-        CRS: <span>192.5 HIGH</span> &nbsp;·&nbsp; Model: <span>yolov8s_defect_v3.pt</span> &nbsp;·&nbsp; Analysis: <span>737ms</span> &nbsp;·&nbsp; Agent steps: <span>5</span> &nbsp;·&nbsp; Powered by <span>Claude Sonnet 4</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="video-ctas reveal reveal-d3">
-    <a href="https://cosmas-damian.duckdns.org" target="_blank" class="btn-gold magnetic">Run Your Own Inspection →</a>
-    <a href="#demo" class="btn-chrome magnetic">Try the Simulation</a>
-  </div>
-</section>
-
-<!-- DEMO -->
-<section id="demo">
-  <div class="section-label reveal"><div class="section-label-line"></div>Interactive Demo</div>
-  <h2 class="stitle reveal reveal-d1">Upload an image. <em>See the pipeline.</em></h2>
-  <p class="sbody reveal reveal-d2">This simulation walks through the inspection flow. To run real inference against the live model, <a href="https://cosmas-damian.duckdns.org" target="_blank" style="color:var(--gold)">open the application</a>.</p>
-
-  <div class="demo-layout">
-    <div class="demo-terminal reveal reveal-d1">
-      <div class="terminal-bar">
-        <div class="t-btn" style="background:#E05555"></div>
-        <div class="t-btn" style="background:var(--gold)"></div>
-        <div class="t-btn" style="background:var(--pass)"></div>
-        <span class="terminal-title">Inspection Pipeline — Simulation</span>
-      </div>
-      <div id="ui-idle" style="position:relative;z-index:1">
-        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-in').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
-          <div class="drop-icon">🔬</div>
-          <div class="drop-text">Drop a surgical instrument image</div>
-          <div class="drop-sub">or click to browse &nbsp;·&nbsp; JPG, PNG, WEBP</div>
-          <input type="file" id="file-in" accept="image/*" style="display:none" onchange="onFile(this.files[0])">
+    <div class="card2 rv d2">
+      <div>
+        <div class="label">It is</div>
+        <div class="kv">
+          <div><div class="kv-n">10,764</div><div class="kv-l">Training images</div></div>
+          <div><div class="kv-n">0.764</div><div class="kv-l">mAP50</div></div>
+          <div><div class="kv-n">57/77</div><div class="kv-l">Converged / epochs</div></div>
         </div>
+        <ul class="list">
+          <li><b>Two stages.</b> A YOLOv8n instrument classifier fine-tuned on real surgical instrument images, then a YOLOv8s defect detector.</li>
+          <li><b>Trained for this failure taxonomy:</b> cracks, corrosion, scratches and porosity on stainless steel.</li>
+          <li><b>Data:</b> NEU Surface Defect, Rust Corrosion, NEU Steel (Kaggle) and a synthetic industrial set. Trained with early stopping (patience 20).</li>
+          <li><b>Explainable.</b> Every result includes the confidence score, the reasoning chain and the citations.</li>
+        </ul>
       </div>
-      <div id="ui-analyzing" style="display:none;position:relative;z-index:1">
-        <div class="spin-box">
-          <div class="spinner"></div>
-          <div class="spin-label">Running 5-step pipeline</div>
-          <div class="spin-file" id="spin-file"></div>
-        </div>
-      </div>
-      <div id="ui-result" style="display:none;position:relative;z-index:1">
-        <div class="result-area">
-          <div class="verdict-row" id="v-row">
-            <span class="verdict-icon" id="v-icon"></span>
-            <div><div class="verdict-main" id="v-main"></div><div class="verdict-sub" id="v-sub"></div></div>
-            <div class="verdict-conf" id="v-conf"></div>
-          </div>
-          <div class="defect-chips" id="v-chips"></div>
-          <div class="audit-pre" id="v-audit"></div>
-          <button class="btn-outline reset-link" onclick="resetDemo()">↩ Inspect another</button>
-        </div>
+      <div>
+        <div class="label">It isn't</div>
+        <ul class="list not">
+          <li><b>Not FDA-cleared.</b> DAMIAN supports a QC process; it is not a regulated medical device.</li>
+          <li><b>Not trained on labeled surgical-instrument defects.</b> The defect stage learned from industrial steel surfaces, which share the same failure physics. Validating it on real instruments is what the pilot is for.</li>
+          <li><b>Not autonomous.</b> It never removes an instrument, edits a production record or ships anything on its own.</li>
+          <li><b>Not a black box.</b> Confidence is always shown, and if it falls below the inspector's threshold, a PASS escalates to FLAGGED.</li>
+        </ul>
       </div>
     </div>
-    <div class="demo-info reveal reveal-d2">
-      <div class="info-card">
-        <h4>Defect Classes</h4>
-        <div class="defect-list">
-          <div class="defect-item"><div class="defect-dot"></div>Cracks — stress fractures at joints and hinges</div>
-          <div class="defect-item"><div class="defect-dot"></div>Corrosion — surface oxidation on stainless steel</div>
-          <div class="defect-item"><div class="defect-dot"></div>Scratches — blade and shaft surface damage</div>
-          <div class="defect-item"><div class="defect-dot"></div>Porosity — subsurface voids from manufacturing</div>
-        </div>
-      </div>
-      <div class="info-card">
-        <h4>Compliance Framework</h4>
-        <div class="chip-row">
-          <span class="info-chip">21 CFR Part 820</span>
-          <span class="info-chip">FDA QMSR 2026</span>
-          <span class="info-chip">21 CFR Part 11</span>
-          <span class="info-chip">ISO 13485</span>
-          <span class="info-chip">ISO 7153-1</span>
-          <span class="info-chip">ASTM A967</span>
-        </div>
-        <p class="info-p">Every inspection generates an immutable record linking verdict, image hash, model version, operator ID, and timestamp — satisfying DHR requirements under QMSR §820.45.</p>
-      </div>
-      <div class="info-card">
-        <h4>Model Details</h4>
-        <p class="info-p"><strong style="color:var(--ch-hi)">Stage 1 — Instrument Classifier:</strong> YOLOv8n fine-tuned on real surgical instrument imagery. Identifies 6 instrument types before defect analysis begins.</p>
-        <p class="info-p" style="margin-top:8px"><strong style="color:var(--ch-hi)">Stage 2 — Defect Detector:</strong> YOLOv8s custom-trained on 10,764 industrial metal surface images (NEU Surface Defect, Rust Corrosion, NEU Steel Kaggle, Synthetic Industrial). Trained 77 epochs, converged at epoch 57 via early stopping. <strong>mAP50: 0.764.</strong></p>
-        <p class="info-p" style="margin-top:8px"><strong style="color:var(--ch-hi)">Reasoning Layer:</strong> Claude Sonnet 4 receives YOLO detections, regulatory context, and risk inputs — and produces a written inspection rationale per run. Confidence scores are always displayed. This system augments human judgment; it does not replace it.</p>
-        <p class="info-p" style="margin-top:10px"><a href="https://cosmas-damian.duckdns.org" target="_blank">Run real inference →</a></p>
-      </div>
-    </div>
-  </div>
-
-  <div class="open-app-bar reveal reveal-d3">
-    <div class="open-app-text">
-      <h4>Ready to see the real thing?</h4>
-      <p>Full application live on AWS. Login, upload, and watch the five-step pipeline generate a real QMSR-compliant inspection report.</p>
-    </div>
-    <a href="https://cosmas-damian.duckdns.org" target="_blank" class="btn-gold magnetic">Open DAMIAN →</a>
   </div>
 </section>
 
-<!-- ROI SIMULATOR -->
-<section id="roi-simulator">
-  <div class="inner">
-    <div class="section-label reveal"><div class="section-label-line"></div>Business Case</div>
-    <h2 class="stitle reveal reveal-d1">Model DAMIAN savings against <em>real financials.</em></h2>
-    <p class="sbody reveal reveal-d2" style="max-width:660px;margin-bottom:0">Select a publicly traded surgical instrument manufacturer. Cost savings are derived from FY2024 10-K filings using a fully documented assumptions chain — not marketing projections.</p>
-
-    <div class="roi-company-grid reveal reveal-d2" id="roi-company-grid">
-      <!-- Populated by JS -->
+<!-- WHERE IT FITS -->
+<section id="fit" style="padding-top:40px">
+  <div class="wrap">
+    <div class="label rv"><b>05</b> Where it fits</div>
+    <h2 class="rv d1">Vision systems find defects. <span class="dim">QC teams also need the paperwork.</span></h2>
+    <div class="fit">
+      <div class="rv"><div class="who">Cognex · Keyence · Teledyne</div><h3>General-purpose machine vision</h3><p>Excellent hardware and optics, configured per line. The regulatory reasoning and audit record are left to the customer.</p></div>
+      <div class="rv d1"><div class="who">Landing AI · Instrumental</div><h3>AI inspection platforms</h3><p>Flexible, train-your-own defect models across industries. They aren't built around the device-quality regulations specific to surgical instruments.</p></div>
+      <div class="rv d2 us"><div class="who">Cosmas · DAMIAN</div><h3>Built for SIC 3841</h3><p>Instrument-specific detection, a reasoned regulatory citation and a Part 11-ready record in one pass. Compliance becomes a byproduct of inspection, not a separate workflow.</p></div>
     </div>
+  </div>
+</section>
+
+<!-- ROI -->
+<section id="roi" style="padding-top:60px">
+  <div class="wrap">
+    <div class="label rv"><b>06</b> Business case</div>
+    <h2 class="rv d1">Model the savings <span class="dim">against real 10-K figures.</span></h2>
+    <p class="lede rv d2">Pick a publicly traded instrument manufacturer. Every number comes from its FY2024 filings and the assumptions listed below; none of it is a marketing projection.</p>
+
+    <div class="roi-company-grid rv d2" id="roi-company-grid"></div>
 
     <div id="roi-profile" class="roi-profile">
       <div class="roi-profile-header">
@@ -1211,643 +556,418 @@ footer::before{
         </div>
         <div id="roi-fda-badge" class="roi-fda-badge" style="display:none"></div>
       </div>
-
       <div class="roi-metrics-grid">
-        <div class="roi-metric">
-          <div class="roi-metric-label">FY2024 Revenue</div>
-          <div class="roi-metric-value" id="roi-revenue">--</div>
-          <div class="roi-metric-sub">Source: 10-K filing</div>
-        </div>
-        <div class="roi-metric">
-          <div class="roi-metric-label">Cost of Goods Sold</div>
-          <div class="roi-metric-value" id="roi-cogs">--</div>
-          <div class="roi-metric-sub">Source: 10-K filing</div>
-        </div>
-        <div class="roi-metric">
-          <div class="roi-metric-label">Implied QC Cost</div>
-          <div class="roi-metric-value" id="roi-qc-cost">--</div>
-          <div class="roi-metric-sub">Rev × 2.5% [McKinsey]</div>
-        </div>
-        <div class="roi-metric">
-          <div class="roi-metric-label">Inspection Labor</div>
-          <div class="roi-metric-value" id="roi-insp-labor">--</div>
-          <div class="roi-metric-sub">40% of QC Cost [ASQ]</div>
-        </div>
+        <div class="roi-metric"><div class="roi-metric-label">FY2024 revenue</div><div class="roi-metric-value" id="roi-revenue">--</div><div class="roi-metric-sub">10-K filing</div></div>
+        <div class="roi-metric"><div class="roi-metric-label">Cost of goods</div><div class="roi-metric-value" id="roi-cogs">--</div><div class="roi-metric-sub">10-K filing</div></div>
+        <div class="roi-metric"><div class="roi-metric-label">Implied QC cost</div><div class="roi-metric-value" id="roi-qc-cost">--</div><div class="roi-metric-sub">Rev × 2.5% [McKinsey]</div></div>
+        <div class="roi-metric"><div class="roi-metric-label">Inspection labor</div><div class="roi-metric-value" id="roi-insp-labor">--</div><div class="roi-metric-sub">40% of QC [ASQ]</div></div>
       </div>
-
       <div id="roi-qc-note" class="roi-note-line"></div>
       <div id="roi-source-cite" class="roi-source-cite"></div>
 
-      <div class="roi-savings-heading">Estimated DAMIAN Savings — Three-Year Ramp</div>
+      <div class="roi-savings-heading">Estimated savings · three-year ramp</div>
       <div class="roi-savings-grid">
-        <div class="roi-savings-card">
-          <div class="roi-year-label">Year 1</div>
-          <div class="roi-savings-total" id="roi-y1-total">--</div>
-          <div class="roi-savings-breakdown" id="roi-y1-breakdown">--</div>
-          <div class="roi-savings-pct">20% inspection labor reduction</div>
-        </div>
-        <div class="roi-savings-card primary">
-          <div class="roi-year-label">Year 2</div>
-          <div class="roi-savings-total" id="roi-y2-total">--</div>
-          <div class="roi-savings-breakdown" id="roi-y2-breakdown">--</div>
-          <div class="roi-savings-pct">35% inspection labor reduction</div>
-        </div>
-        <div class="roi-savings-card">
-          <div class="roi-year-label">Year 3</div>
-          <div class="roi-savings-total" id="roi-y3-total">--</div>
-          <div class="roi-savings-breakdown" id="roi-y3-breakdown">--</div>
-          <div class="roi-savings-pct">50% inspection labor reduction</div>
-        </div>
+        <div class="roi-savings-card"><div class="roi-year-label">Year 1</div><div class="roi-savings-total" id="roi-y1-total">--</div><div class="roi-savings-breakdown" id="roi-y1-breakdown">--</div><div class="roi-savings-pct">20% inspection labor reduction</div></div>
+        <div class="roi-savings-card primary"><div class="roi-year-label">Year 2</div><div class="roi-savings-total" id="roi-y2-total">--</div><div class="roi-savings-breakdown" id="roi-y2-breakdown">--</div><div class="roi-savings-pct">35% inspection labor reduction</div></div>
+        <div class="roi-savings-card"><div class="roi-year-label">Year 3</div><div class="roi-savings-total" id="roi-y3-total">--</div><div class="roi-savings-breakdown" id="roi-y3-breakdown">--</div><div class="roi-savings-pct">50% inspection labor reduction</div></div>
       </div>
 
       <div class="roi-assumptions">
-        <button class="roi-assumptions-toggle" id="roi-toggle-btn" onclick="toggleROIAssumptions()">
-          <span>Model Assumptions &amp; Sources</span>
-          <span class="roi-toggle-arrow">▼</span>
-        </button>
+        <button class="roi-assumptions-toggle" id="roi-toggle-btn" onclick="toggleROIAssumptions()"><span>Model assumptions &amp; sources</span><span class="roi-toggle-arrow">▾</span></button>
         <div class="roi-assumptions-body" id="roi-assumptions-body">
-          <div class="roi-assumption-row">
-            <span class="roi-assumption-n">1</span>
-            <span class="roi-assumption-text">Total Quality Cost = Revenue × 2.5%. Medical device manufacturers typically spend 2–3% of revenue on internal quality costs including inspection, testing, and appraisal.</span>
-            <span class="roi-assumption-src">McKinsey Life Sciences</span>
-          </div>
-          <div class="roi-assumption-row">
-            <span class="roi-assumption-n">2</span>
-            <span class="roi-assumption-text">Inspection &amp; testing labor = 40% of total quality cost. Appraisal costs (manual inspection, in-process testing) represent 35–45% of the Cost of Quality in precision manufacturing.</span>
-            <span class="roi-assumption-src">ASQ CoQ Framework</span>
-          </div>
-          <div class="roi-assumption-row">
-            <span class="roi-assumption-n">3</span>
-            <span class="roi-assumption-text">Vision-inspectable tasks = 60% of inspection labor. Surface defects, dimensional checks, finish quality, and coating integrity are addressable by computer vision systems.</span>
-            <span class="roi-assumption-src">Manufacturing benchmark</span>
-          </div>
-          <div class="roi-assumption-row">
-            <span class="roi-assumption-n">4</span>
-            <span class="roi-assumption-text">Labor reduction ramp: 20% in Year 1 (pilot lines), 35% in Year 2 (expanded deployment), 50% in Year 3 (full adoption + continuous learning). Conservative relative to published AI inspection benchmarks.</span>
-            <span class="roi-assumption-src">Conservative estimate</span>
-          </div>
-          <div class="roi-assumption-row">
-            <span class="roi-assumption-n">5</span>
-            <span class="roi-assumption-text">Recall avoidance: average surgical instrument recall costs $3.2M in direct costs. DAMIAN estimated to reduce defect escape rate by 15% (Y1) → 35% (Y3). Recall frequency scaled to COGS volume.</span>
-            <span class="roi-assumption-src">FDA MAUDE database</span>
-          </div>
-          <div class="roi-assumption-row">
-            <span class="roi-assumption-n">⚠</span>
-            <span class="roi-assumption-text">This is a financial simulation for illustration only. It is not a projection, guarantee, or endorsement by any referenced company. Actual savings depend on deployment scope, product mix, defect rates, and inspection volume.</span>
-            <span class="roi-assumption-src">Disclaimer</span>
-          </div>
+          <div class="roi-assumption-row"><span class="roi-assumption-n">1</span><span>Total quality cost = revenue × 2.5%. Medical device manufacturers typically spend 2–3% of revenue on internal quality costs, including inspection, testing and appraisal.</span><span class="roi-assumption-src">McKinsey Life Sciences</span></div>
+          <div class="roi-assumption-row"><span class="roi-assumption-n">2</span><span>Inspection and testing labor = 40% of total quality cost. Appraisal costs make up 35–45% of the cost of quality in precision manufacturing.</span><span class="roi-assumption-src">ASQ CoQ Framework</span></div>
+          <div class="roi-assumption-row"><span class="roi-assumption-n">3</span><span>Vision-inspectable tasks = 60% of inspection labor. That covers surface defects, dimensional checks, finish quality and coating integrity.</span><span class="roi-assumption-src">Manufacturing benchmark</span></div>
+          <div class="roi-assumption-row"><span class="roi-assumption-n">4</span><span>Labor reduction ramp: 20% in Year 1 (pilot lines), 35% in Year 2 (expanded deployment) and 50% in Year 3 (full adoption).</span><span class="roi-assumption-src">Conservative estimate</span></div>
+          <div class="roi-assumption-row"><span class="roi-assumption-n">5</span><span>Recall avoidance: an average surgical instrument recall costs $3.2M in direct costs. Defect escape is assumed to fall 15% in Year 1, rising to 35% in Year 3. Recall frequency is scaled to COGS volume.</span><span class="roi-assumption-src">FDA MAUDE database</span></div>
+          <div class="roi-assumption-row"><span class="roi-assumption-n">!</span><span>This is an illustrative simulation, not a projection, a guarantee or an endorsement by any company listed. Actual savings depend on deployment scope, product mix, defect rates and volume.</span><span class="roi-assumption-src">Disclaimer</span></div>
         </div>
       </div>
 
       <div class="roi-analysis-wrap">
-        <button class="roi-analysis-btn" id="roi-analysis-btn" onclick="generateROIAnalysis()">
-          <span id="roi-btn-icon">◆</span>
-          <span id="roi-btn-text">Generate Strategic Analysis</span>
-        </button>
+        <button class="roi-analysis-btn" id="roi-analysis-btn" onclick="generateROIAnalysis()"><span id="roi-btn-icon">◆</span><span id="roi-btn-text">Generate strategic analysis</span></button>
         <div class="roi-analysis-output" id="roi-analysis-output">
-          <div class="roi-analysis-header">
-            <span class="roi-analysis-badge">Claude Sonnet 4 · Strategic Analysis</span>
-            <span class="roi-analysis-model-tag">Generated in real time · Not a projection</span>
-          </div>
+          <div class="roi-analysis-header"><span>Claude · strategic analysis</span><span>Generated live · not a projection</span></div>
           <div class="roi-analysis-text" id="roi-analysis-text"></div>
         </div>
-        <p class="roi-disclaimer">
-          Savings estimates are derived from publicly available FY2024 10-K filings. Sources cited per company. DAMIAN augments human QC judgment — it does not replace it. Not a financial projection. Not endorsed by or affiliated with any company listed above.
-        </p>
+        <p class="roi-disclaimer">Estimates come from public FY2024 10-K filings; sources are cited for each company. DAMIAN supports human QC judgment and does not replace it. Not affiliated with or endorsed by any company listed.</p>
       </div>
     </div>
   </div>
 </section>
 
-<script>
-// ── ROI SIMULATOR ─────────────────────────────────────────────────────────
-const ROI_COMPANIES = [
-  {
-    ticker:'IART', name:'Integra LifeSciences',
-    revenue:1610.5, cogs:718.0,
-    note:'Subject to 2023 FDA Consent Decree — manufacturing quality deficiencies at Plainsboro, NJ facility',
-    fdaBadge:'⚠ 2023 FDA CONSENT DECREE',
-    source:'IART FY2024 10-K, SEC EDGAR. Revenue confirmed; COGS derived from Q1–Q3 10-Q filings + Q4 estimate.'
-  },
-  {
-    ticker:'ITGR', name:'Integer Holdings',
-    revenue:1716.6, cogs:1257.6,
-    note:'Pure-play medical device contract manufacturer; quality system is the core competitive differentiator for all customers',
-    fdaBadge:null,
-    source:'ITGR FY2024 10-K, SEC EDGAR. Revenue and COGS confirmed from Feb 20, 2025 earnings release.'
-  },
-  {
-    ticker:'SYK', name:'Stryker Corporation',
-    revenue:22597.0, cogs:8155.0,
-    note:'Global surgical instrument and orthopaedic technology leader; MedSurg & Neurotechnology segment drives instrument manufacturing',
-    fdaBadge:null,
-    source:'SYK FY2024 10-K, SEC EDGAR. Revenue ~$22.6B; COGS $8.155B per MacroTrends / SEC EDGAR (9.61% YoY increase).'
-  },
-  {
-    ticker:'BDX', name:'Becton Dickinson',
-    revenue:20178.0, cogs:11053.0,
-    note:"One of the world's largest medical technology companies; MedSurg segment includes surgical instruments at scale",
-    fdaBadge:null,
-    source:'BDX FY2024 10-K, SEC EDGAR (filed Nov 27, 2024). FY ended Sep 30, 2024. Both figures confirmed.'
-  },
-  {
-    ticker:'MDT', name:'Medtronic',
-    revenue:32364.0, cogs:11216.0,
-    note:'Largest medical device company globally by revenue; Surgical Innovations segment produces instruments across 150+ countries',
-    fdaBadge:null,
-    source:'MDT FY2024 10-K, SEC EDGAR (FY ended Apr 26, 2024). COGS excludes intangible asset amortization.'
-  },
-  {
-    ticker:'ICUI', name:'ICU Medical',
-    revenue:2382.0, cogs:1545.0,
-    note:'Critical care and infusion therapy instruments; high-volume sterile manufacturing with tight dimensional tolerances',
-    fdaBadge:null,
-    source:'ICUI FY2024 10-K, SEC EDGAR. Revenue confirmed ($2.38B); COGS estimated from quarterly 8-K filings.'
-  },
-  {
-    ticker:'MMSI', name:'Merit Medical Systems',
-    revenue:1356.5, cogs:713.2,
-    note:'Interventional cardiovascular and endoscopy instruments; 40,000+ SKUs requiring precision quality control across multiple facilities',
-    fdaBadge:null,
-    source:'MMSI FY2024 10-K, SEC EDGAR. Both figures confirmed from Feb 25, 2025 earnings release.'
-  },
-  {
-    ticker:'ANGO', name:'AngioDynamics',
-    revenue:303.9, cogs:149.2,
-    note:'Vascular access and oncology devices; fiscal year ends May 31 — FY2024 covers Jun 2023 through May 2024',
-    fdaBadge:null,
-    source:'ANGO FY2024 10-K, SEC EDGAR (FY ended May 31, 2024). Both figures confirmed.'
-  },
-  {
-    ticker:'LMAT', name:'LeMaitre Vascular',
-    revenue:222.0, cogs:70.3,
-    note:'Pure-play peripheral vascular surgical instruments; 68%+ gross margin reflects premium precision manufacturing',
-    fdaBadge:null,
-    source:'LMAT FY2024 10-K, SEC EDGAR. Revenue from full-year guidance $220–221M midpoint; COGS at 31.7% (1 − 68.3% gross margin).'
-  },
-  {
-    ticker:'ATEC', name:'Alphatec Holdings',
-    revenue:611.6, cogs:182.0,
-    note:'Spine surgery instruments; 27% YoY revenue growth creating rapid manufacturing scale-up pressure on QC systems',
-    fdaBadge:null,
-    source:'ATEC FY2024 10-K, SEC EDGAR. Revenue confirmed; COGS estimated from 9-month filing ($132.1M) + Q4 run-rate.'
-  }
-];
+<!-- PRINCIPLES -->
+<section id="principles" style="padding-top:60px">
+  <div class="wrap">
+    <div class="label rv"><b>07</b> AI for the common good</div>
+    <h2 class="rv d1">Built so the inspector's judgment <span class="dim">gets better, not replaced.</span></h2>
+    <p class="lede rv d2">On May 25, 2026, Pope Leo XIV published <em>Magnifica Humanitas</em>, the first papal encyclical on artificial intelligence. It asks whether an AI serves the person using it or tries to replace them. Cosmas was built around that question.</p>
 
-let roiSelectedCompany = null;
-
-function roiFmt(val){
-  if(val>=1000) return '$'+(val/1000).toFixed(1)+'B';
-  if(val>=100)  return '$'+Math.round(val)+'M';
-  return '$'+val.toFixed(1)+'M';
-}
-
-function calcROI(c){
-  const qcCost     = c.revenue * 0.025;
-  const inspLab    = qcCost * 0.40;
-  const visInsp    = inspLab * 0.60;
-  const labY1 = visInsp * 0.20, labY2 = visInsp * 0.35, labY3 = visInsp * 0.50;
-  const recBase = (c.cogs / 500) * 3.2;
-  const recY1 = recBase * 0.15, recY2 = recBase * 0.25, recY3 = recBase * 0.35;
-  return {
-    qcCost, inspLab, visInsp,
-    labY1, labY2, labY3,
-    recY1, recY2, recY3,
-    totY1: labY1+recY1, totY2: labY2+recY2, totY3: labY3+recY3
-  };
-}
-
-function roiAnimate(el, targetVal){
-  const duration = 950;
-  const start = performance.now();
-  const isB = targetVal >= 1000;
-  function step(now){
-    const t = Math.min((now-start)/duration, 1);
-    const ease = 1-Math.pow(1-t,3);
-    const v = targetVal * ease;
-    if(isB) el.textContent = '$'+(v/1000).toFixed(1)+'B';
-    else if(v>=100) el.textContent = '$'+Math.round(v)+'M';
-    else el.textContent = '$'+v.toFixed(1)+'M';
-    if(t<1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
-}
-
-function selectROICompany(ticker){
-  roiSelectedCompany = ROI_COMPANIES.find(c=>c.ticker===ticker);
-  document.querySelectorAll('.roi-pill').forEach(p=>{
-    p.classList.toggle('active', p.dataset.ticker===ticker);
-  });
-  const profile = document.getElementById('roi-profile');
-  profile.classList.add('visible');
-
-  document.getElementById('roi-ticker').textContent = roiSelectedCompany.ticker;
-  document.getElementById('roi-company-name').textContent = roiSelectedCompany.name;
-
-  const badge = document.getElementById('roi-fda-badge');
-  if(roiSelectedCompany.fdaBadge){
-    badge.textContent = roiSelectedCompany.fdaBadge;
-    badge.style.display = 'block';
-  } else {
-    badge.style.display = 'none';
-  }
-
-  const roi = calcROI(roiSelectedCompany);
-
-  roiAnimate(document.getElementById('roi-revenue'),    roiSelectedCompany.revenue);
-  roiAnimate(document.getElementById('roi-cogs'),       roiSelectedCompany.cogs);
-  roiAnimate(document.getElementById('roi-qc-cost'),    roi.qcCost);
-  roiAnimate(document.getElementById('roi-insp-labor'), roi.inspLab);
-
-  roiAnimate(document.getElementById('roi-y1-total'), roi.totY1);
-  roiAnimate(document.getElementById('roi-y2-total'), roi.totY2);
-  roiAnimate(document.getElementById('roi-y3-total'), roi.totY3);
-
-  document.getElementById('roi-y1-breakdown').innerHTML =
-    'Labor reduction: '+roiFmt(roi.labY1)+'<br>Recall avoidance: '+roiFmt(roi.recY1);
-  document.getElementById('roi-y2-breakdown').innerHTML =
-    'Labor reduction: '+roiFmt(roi.labY2)+'<br>Recall avoidance: '+roiFmt(roi.recY2);
-  document.getElementById('roi-y3-breakdown').innerHTML =
-    'Labor reduction: '+roiFmt(roi.labY3)+'<br>Recall avoidance: '+roiFmt(roi.recY3);
-
-  document.getElementById('roi-qc-note').textContent     = roiSelectedCompany.note;
-  document.getElementById('roi-source-cite').textContent = 'Source: ' + roiSelectedCompany.source;
-
-  document.getElementById('roi-analysis-output').classList.remove('visible');
-  document.getElementById('roi-analysis-text').textContent = '';
-  document.getElementById('roi-analysis-btn').disabled = false;
-  document.getElementById('roi-btn-icon').className = '';
-  document.getElementById('roi-btn-text').textContent = 'Generate Strategic Analysis';
-}
-
-function toggleROIAssumptions(){
-  const btn  = document.getElementById('roi-toggle-btn');
-  const body = document.getElementById('roi-assumptions-body');
-  btn.classList.toggle('open');
-  body.classList.toggle('open');
-}
-
-async function generateROIAnalysis(){
-  if(!roiSelectedCompany) return;
-  const btn = document.getElementById('roi-analysis-btn');
-  btn.disabled = true;
-  document.getElementById('roi-btn-icon').className = 'roi-spin';
-  document.getElementById('roi-btn-text').textContent = 'Analyzing…';
-  const roi = calcROI(roiSelectedCompany);
-  try {
-    const resp = await fetch('https://cosmas-damian.duckdns.org/api/roi-analysis', {
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body: JSON.stringify({
-        company:         roiSelectedCompany.name,
-        ticker:          roiSelectedCompany.ticker,
-        revenue:         roiSelectedCompany.revenue,
-        cogs:            roiSelectedCompany.cogs,
-        qcCost:          roi.qcCost,
-        inspectionLabor: roi.inspLab,
-        totalY1:         roi.totY1,
-        totalY2:         roi.totY2,
-        totalY3:         roi.totY3,
-        fdaEvent:        roiSelectedCompany.fdaBadge || null
-      })
-    });
-    if(!resp.ok) throw new Error('API error '+resp.status);
-    const data = await resp.json();
-    document.getElementById('roi-analysis-text').textContent =
-      data.analysis || data.message || 'No analysis returned.';
-    document.getElementById('roi-analysis-output').classList.add('visible');
-    btn.disabled = false;
-    document.getElementById('roi-btn-icon').className = '';
-    document.getElementById('roi-btn-text').textContent = 'Regenerate Analysis';
-  } catch(err){
-    document.getElementById('roi-analysis-text').textContent =
-      'Strategic analysis is temporarily unavailable (the DAMIAN app may be in sleep mode).\n\nThe financial model above is grounded in verified FY2024 10-K data. Visit cosmas-damian.duckdns.org to see the full AI inspection pipeline in action.';
-    document.getElementById('roi-analysis-output').classList.add('visible');
-    btn.disabled = false;
-    document.getElementById('roi-btn-icon').className = '';
-    document.getElementById('roi-btn-text').textContent = 'Retry Analysis';
-  }
-}
-
-(function initROIPills(){
-  const grid = document.getElementById('roi-company-grid');
-  if(!grid) return;
-  ROI_COMPANIES.forEach(c=>{
-    const pill = document.createElement('button');
-    pill.className = 'roi-pill';
-    pill.dataset.ticker = c.ticker;
-    pill.addEventListener('click', ()=>selectROICompany(c.ticker));
-    pill.innerHTML = '<div class="roi-pill-ticker">'+c.ticker+'</div><div class="roi-pill-name">'+c.name+'</div>';
-    grid.appendChild(pill);
-  });
-  selectROICompany('IART');
-})();
-</script>
-
-<!-- ETHICS & COMMON GOOD -->
-<section id="ethics">
-  <div class="section-label reveal"><div class="section-label-line"></div>AI for the Common Good</div>
-  <h2 class="stitle reveal reveal-d1">Built to make the inspector's<br><em>judgment flourish.</em></h2>
-  <p class="section-sub reveal reveal-d2" style="max-width:640px;margin:0 auto 3.5rem;">On May 25, 2026, Pope Leo XIV published <em>Magnifica Humanitas</em> — the first papal encyclical on artificial intelligence. Its central question is the same one Cosmas was built to answer: does this AI serve the person using it, or does it try to replace them?</p>
-
-  <div class="moat-grid" style="margin-bottom:4rem;">
-
-    <div class="moat-card reveal reveal-d1">
-      <div class="moat-icon">&#9651;</div>
-      <h4>Human judgment is the terminal decision</h4>
-      <p>DAMIAN never autonomously removes an instrument, updates a production record, or sends an asset downstream. Every PASS, FLAGGED, and FAIL is a recommendation. A human QC inspector acts on it. That is not a limitation — it is the design.</p>
+    <div class="principles">
+      <div class="pr rv"><div class="pr-n">I</div><h3>Human judgment is the final decision</h3><p>Every PASS, FLAGGED and FAIL is a recommendation. A QC inspector decides what happens to the instrument. That is deliberate.</p></div>
+      <div class="pr rv d1"><div class="pr-n">II</div><h3>Uncertainty is always shown</h3><p>Every result shows its confidence score, and the full five-step reasoning chain is attached to every record.</p></div>
+      <div class="pr rv d2"><div class="pr-n">III</div><h3>The patient is the point</h3><p>FDA MAUDE documents real harm from defective instruments. Lower cost is how this gets adopted. Patient safety is the reason to build it.</p></div>
+      <div class="pr rv"><div class="pr-n">IV</div><h3>No claims we can't back up</h3><p>We publish our model accuracy, don't claim FDA approval and don't claim the system prevents harm. The limitations are documented.</p></div>
+      <div class="pr rv d1"><div class="pr-n">V</div><h3>Speed for the inspector, not instead of them</h3><p>DAMIAN handles the routine baseline consistently, so the inspector's attention goes to the instruments that need tactile judgment.</p></div>
+      <div class="pr rv d2"><div class="pr-n">VI</div><h3>Two brothers, one purpose</h3><p>Saints Cosmas and Damian were twin physicians who treated anyone, without charge. The company is Cosmas and the AI is DAMIAN. The system is open, auditable and built on public infrastructure.</p></div>
     </div>
-
-    <div class="moat-card reveal reveal-d2">
-      <div class="moat-icon">&#9671;</div>
-      <h4>Uncertainty is always shown, never hidden</h4>
-      <p>Confidence scores appear on every result. If confidence falls below the inspector's threshold, a PASS automatically escalates to FLAGGED. The full 5-step AI reasoning chain is accessible on every inspection record. The inspector always knows what the AI considered and how sure it was.</p>
-    </div>
-
-    <div class="moat-card reveal reveal-d3">
-      <div class="moat-icon">&#9675;</div>
-      <h4>The common good, not just the ROI</h4>
-      <p>FDA MAUDE records document real patient harm from defective surgical instruments. The business case — faster inspection, lower cost, better defect rates — is real. But the reason it matters is the patient on the table who cannot inspect the instruments used on them. Cost savings are the mechanism; patient safety is the purpose.</p>
-    </div>
-
-    <div class="moat-card reveal reveal-d1">
-      <div class="moat-icon">&#9633;</div>
-      <h4>No claims we cannot substantiate</h4>
-      <p><em>Magnifica Humanitas</em> calls the honest pursuit of truth a common good. Cosmas discloses its model accuracy (mAP50 = 0.764), does not claim FDA approval, and does not claim the system prevents patient harm. The audit trail is real. The confidence scores are real. The limitations are documented.</p>
-    </div>
-
-    <div class="moat-card reveal reveal-d2">
-      <div class="moat-icon">&#9670;</div>
-      <h4>Speed for the inspector, not instead of the inspector</h4>
-      <p>A QC inspector reviewing 200+ instruments per shift faces fatigue, inconsistent lighting, and the cognitive load of six instrument types and five defect classes. DAMIAN handles that baseline consistently so the inspector's attention goes where it belongs: the instruments that genuinely require tactile judgment and experience.</p>
-    </div>
-
-    <div class="moat-card reveal reveal-d3">
-      <div class="moat-icon">&#9651;</div>
-      <h4>Two brothers. One purpose.</h4>
-      <p>Saints Cosmas and Damian were twin physicians — the Holy Unmercenary Physicians — who practiced medicine together, without charge, for anyone who needed it. The company is Cosmas. The AI is DAMIAN. They are not a brand. They are a promise: that the technology which protects patients should not be reserved for those who can afford it. Open, auditable, built on public infrastructure.</p>
-    </div>
-
-  </div>
-
-  <div class="reveal reveal-d3" style="text-align:center;border-top:1px solid var(--ch-border);padding-top:2.5rem;">
-    <p style="font-size:0.78rem;color:var(--muted);max-width:600px;margin:0 auto 1rem;">
-      Architectural alignment documented in <strong style="color:var(--ch-mid)">ADR-008: Alignment with Magnifica Humanitas</strong> — available in the public GitHub repository.
-    </p>
-    <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" style="font-size:0.78rem;color:var(--gold);text-decoration:none;">
-      github.com/vincentdr-code/cosmas-surgical-qc &nearr;
-    </a>
+    <p class="adr rv">The design choices are documented in ADR-008, "Alignment with Magnifica Humanitas," in the <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" rel="noopener">public repository ↗</a></p>
   </div>
 </section>
 
-<!-- CONTACT -->
-<section id="contact">
-  <div class="section-label reveal"><div class="section-label-line"></div>Request Pilot</div>
-  <h2 class="stitle reveal reveal-d1">Start with one <em>production line.</em></h2>
-  <div class="contact-layout">
-    <div class="reveal reveal-d1">
-      <h3>The 30-day pilot offer</h3>
-      <p>Install DAMIAN on a single production line. Run it in parallel with your existing QC process for 30 days. At the end, you have a side-by-side defect escape rate comparison, a complete QMSR audit trail, and a clear decision in front of you.</p>
-      <p>No long-term commitment. No cloud connection required for the enterprise product.</p>
-      <div class="check-list">
-        <div class="check-item">Parallel run — Damian alongside your current inspection process</div>
-        <div class="check-item">Full 21 CFR Part 820 audit trail from day one</div>
-        <div class="check-item">30-day side-by-side defect escape rate comparison</div>
-        <div class="check-item">All-in hardware cost: $203K at midpoint across configurations</div>
+<!-- PILOT -->
+<section id="pilot" style="padding-top:60px">
+  <div class="wrap">
+    <div class="label rv"><b>08</b> Request a pilot</div>
+    <h2 class="rv d1">Start with one <span class="dim">production line.</span></h2>
+    <div class="pilot">
+      <div class="rv">
+        <p>DAMIAN runs on a single line, in parallel with your existing QC process, for 30 days. At the end you get a side-by-side comparison of defect escape rates, a complete QMSR audit trail and a clear decision to make.</p>
+        <p>No long-term commitment. The enterprise product doesn't require a cloud connection.</p>
+        <ul class="checks">
+          <li>Runs in parallel with your current inspection process</li>
+          <li>Full 21 CFR Part 820 audit trail from day one</li>
+          <li>30-day side-by-side comparison of defect escape rates</li>
+          <li>Estimated all-in hardware cost: about $203K per line (midpoint)</li>
+        </ul>
       </div>
-    </div>
-    <div class="reveal reveal-d2">
-      <div id="form-wrap">
-        <form class="contact-form" action="https://formspree.io/f/xojbjyob" method="POST" onsubmit="handleForm(event)">
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-lbl">Full Name</label>
-              <input class="form-input" type="text" name="name" required placeholder="Margaret Chen">
+      <div class="rv d1">
+        <div class="form" id="form-wrap">
+          <form action="https://formspree.io/f/xojbjyob" method="POST" onsubmit="handleForm(event)">
+            <div class="frow">
+              <div class="fg"><label for="f-name">Full name</label><input id="f-name" type="text" name="name" required placeholder="Margaret Chen"></div>
+              <div class="fg"><label for="f-co">Company</label><input id="f-co" type="text" name="company" required placeholder="Acme Surgical Inc."></div>
             </div>
-            <div class="form-group">
-              <label class="form-lbl">Company</label>
-              <input class="form-input" type="text" name="company" required placeholder="Acme Surgical Inc.">
+            <div class="frow">
+              <div class="fg"><label for="f-role">Role</label>
+                <select id="f-role" name="role"><option value="">Select role</option><option>VP of Quality</option><option>Plant Manager</option><option>CEO / President</option><option>Quality Engineer</option><option>Regulatory Affairs</option><option>Investor</option><option>Other</option></select></div>
+              <div class="fg"><label for="f-email">Work email</label><input id="f-email" type="email" name="email" required placeholder="m.chen@acmesurgical.com"></div>
             </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-lbl">Role</label>
-              <select class="form-select" name="role">
-                <option value="">Select role</option>
-                <option>VP of Quality</option>
-                <option>Plant Manager</option>
-                <option>CEO / President</option>
-                <option>Quality Engineer</option>
-                <option>Regulatory Affairs</option>
-                <option>Other</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-lbl">Work Email</label>
-              <input class="form-input" type="email" name="email" required placeholder="m.chen@acmesurgical.com">
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-lbl">Inspection Lines</label>
-            <select class="form-select" name="lines">
-              <option value="">How many inspection lines?</option>
-              <option>1-2 lines</option>
-              <option>3-5 lines</option>
-              <option>6-10 lines</option>
-              <option>10+ lines</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-lbl">Your QC Challenge</label>
-            <textarea class="form-ta" name="message" placeholder="What's your biggest quality control pain point right now?"></textarea>
-          </div>
-          <button class="form-btn" type="submit" id="form-btn">Request Pilot &rarr;</button>
-        </form>
+            <div class="fg"><label for="f-lines">Inspection lines</label>
+              <select id="f-lines" name="lines"><option value="">How many inspection lines?</option><option>1-2 lines</option><option>3-5 lines</option><option>6-10 lines</option><option>10+ lines</option></select></div>
+            <div class="fg"><label for="f-msg">Your QC challenge</label><textarea id="f-msg" name="message" placeholder="What's your biggest quality control problem right now?"></textarea></div>
+            <button class="btn btn-solid" type="submit" id="form-btn">Request a pilot →</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FOOTER -->
 <footer>
-  <div>
-    <div class="footer-logo">COSM<span>A</span>S</div>
-    <div class="footer-tag">Named after Saint Cosmas, patron saint of surgeons &mdash; who treated patients without payment.</div>
-  </div>
-  <div class="footer-right">
-    <div>SIC 3841 &middot; Surgical and Medical Instruments</div>
-    <div>The Catholic University of America &middot; CUA AI Competition 2026</div>
-    <div><a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" style="color:var(--gold)">GitHub: cosmas-surgical-qc &nearr;</a></div>
-    <div><a href="https://cosmas-damian.duckdns.org" target="_blank" style="color:var(--ch-mid)">Live App: cosmas-damian.duckdns.org &nearr;</a></div>
-    <div><a href="mailto:vincentdr@cua.edu">vincentdr@cua.edu</a></div>
-    <div style="font-size:9px;margin-top:2px">&copy; 2026 Cosmas. All rights reserved.</div>
+  <div class="wrap">
+    <div>
+      <a href="#top" class="logo"><i></i>COSMAS</a>
+      <p class="f-tag">Named for Saint Cosmas, patron of surgeons, who treated patients without payment. The inspection agent is DAMIAN, named for his twin brother.</p>
+    </div>
+    <div class="f-links">
+      <div>SIC 3841 · Surgical &amp; medical instruments</div>
+      <div>The Catholic University of America · CUA AI Competition 2026</div>
+      <div><a href="https://cosmas-damian.duckdns.org" target="_blank" rel="noopener">Live app ↗</a> &nbsp;·&nbsp; <a href="https://github.com/vincentdr-code/cosmas-surgical-qc" target="_blank" rel="noopener">GitHub ↗</a></div>
+      <div><a href="mailto:vincentdr@cua.edu">vincentdr@cua.edu</a></div>
+      <div>© 2026 Cosmas</div>
+    </div>
+    <div class="f-big" aria-hidden="true">COSMAS / DAMIAN</div>
   </div>
 </footer>
 
 <script>
-function heroFallback(){
-  var ids=['hero-eyebrow','hero-rule','hero-body','hero-actions','hero-visual'];
-  ids.forEach(function(id){var el=document.getElementById(id);if(el){el.style.opacity='1';el.style.transform='none';}});
-  document.querySelectorAll('.hero-title-word').forEach(function(el){el.style.opacity='1';el.style.transform='none';});
-  document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('visible');});
-}
-window.addEventListener('load',function(){
-  setTimeout(function(){
-    var eyebrow=document.getElementById('hero-eyebrow');
-    if(eyebrow && parseFloat(getComputedStyle(eyebrow).opacity)<0.5){heroFallback();}
-  },3500);
-});
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" onerror="heroFallback()"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" onerror="heroFallback()"></script>
-<script>
-if(typeof gsap==='undefined'){heroFallback();}
-gsap.registerPlugin(ScrollTrigger);
-
-const dot=document.getElementById('cursor-dot');
-const ring=document.getElementById('cursor-ring');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
-(function lerp(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(lerp);})();
-document.querySelectorAll('a,button,.btn-gold,.btn-chrome,.btn-outline,.drop-zone,.pipe-step,.moat-card,.bento-stat').forEach(el=>{
-  el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
-  el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
-});
-document.addEventListener('mousedown',()=>document.body.classList.add('cursor-click'));
-document.addEventListener('mouseup',()=>document.body.classList.remove('cursor-click'));
-
-window.addEventListener('scroll',()=>{
-  document.getElementById('main-nav').classList.toggle('scrolled',window.scrollY>40);
-},{passive:true});
-
-const tl=gsap.timeline({delay:.2});
-tl.to('#eyebrow-line',{width:36,duration:.7,ease:'power3.out'})
-  .to('#hero-eyebrow',{opacity:1,duration:.4,ease:'power2.out'},'-=.5')
-  .to('.hero-title-word',{y:0,opacity:1,stagger:.06,duration:.65,ease:'power3.out'},'-=.2')
-  .to('#hero-rule',{width:'25%',opacity:1,duration:.8,ease:'power3.out'},'-=.2')
-  .to('#hero-body',{opacity:1,y:0,duration:.7,ease:'power2.out'},'-=.4')
-  .to('#hero-actions',{opacity:1,y:0,duration:.6,ease:'power2.out'},'-=.3')
-  .to('#hero-visual',{opacity:1,duration:1.2,ease:'power2.out'},'-=.8');
-
-document.querySelectorAll('.reveal').forEach(el=>{
-  ScrollTrigger.create({trigger:el,start:'top 88%',onEnter:()=>el.classList.add('visible'),once:true});
-});
-document.querySelectorAll('.bento-stat').forEach(el=>{
-  ScrollTrigger.create({trigger:el,start:'top 80%',onEnter:()=>el.classList.add('revealed'),once:true});
-});
-document.querySelectorAll('.proof-card').forEach(el=>{
-  ScrollTrigger.create({trigger:el,start:'top 85%',onEnter:()=>el.classList.add('revealed'),once:true});
-});
-
-function animateCount(el){
-  const target=parseFloat(el.dataset.count),dec=parseInt(el.dataset.decimals)||0,pre=el.dataset.prefix||'',suf=el.dataset.suffix||'';
-  gsap.fromTo({val:0},{val:target},{duration:1.8,ease:'power3.out',onUpdate:function(){el.textContent=pre+(dec>0?this.targets()[0].val.toFixed(dec):Math.round(this.targets()[0].val).toLocaleString())+suf;}});
-}
-document.querySelectorAll('[data-count]').forEach(el=>{
-  ScrollTrigger.create({trigger:el,start:'top 80%',onEnter:()=>animateCount(el),once:true});
-});
-
-document.querySelectorAll('.magnetic').forEach(btn=>{
-  btn.addEventListener('mousemove',e=>{const r=btn.getBoundingClientRect();btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.28}px,${(e.clientY-r.top-r.height/2)*.28}px)`;});
-  btn.addEventListener('mouseleave',()=>{btn.style.transform='';});
-});
-
-function rnd(a,b){return Math.random()*(b-a)+a}
-function uid(){return Math.random().toString(36).slice(2,10).toUpperCase()}
-function ts(){return new Date().toISOString().replace('T',' ').slice(0,19)+' UTC'}
-const DEFECTS=['CORROSION','SURFACE CRACK','SCRATCH','POROSITY'];
-function onDragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('drag-over')}
-function onDragLeave(){document.getElementById('drop-zone').classList.remove('drag-over')}
-function onDrop(e){e.preventDefault();onDragLeave();if(e.dataTransfer.files[0])onFile(e.dataTransfer.files[0])}
-function onFile(f){
-  if(!f)return;
-  document.getElementById('ui-idle').style.display='none';
-  document.getElementById('ui-result').style.display='none';
-  document.getElementById('ui-analyzing').style.display='block';
-  document.getElementById('spin-file').textContent=f.name+' — YOLOv8s + Claude Sonnet 4';
-  const fail=Math.random()>.38;
-  const conf=(fail?rnd(76,94):rnd(88,97)).toFixed(1)+'%';
-  const defects=fail?DEFECTS.slice(0,Math.ceil(rnd(1,2.5))).filter(()=>Math.random()>.35).slice(0,2):[];
-  const crs=(fail?rnd(120,215):rnd(8,42)).toFixed(1);
-  const ms=Math.round(rnd(660,1080))+'ms';
-  setTimeout(()=>{document.getElementById('ui-analyzing').style.display='none';showResult({fail,conf,defects,crs,ms,name:f.name});},2100+Math.random()*500);
-}
-function showResult({fail,conf,defects,crs,ms,name}){
-  const row=document.getElementById('v-row');
-  row.className='verdict-row '+(fail?'fail':'pass');
-  document.getElementById('v-icon').textContent=fail?'⛔':'✅';
-  document.getElementById('v-main').textContent=fail?'DEFECT DETECTED — REJECT':'INSTRUMENT CLEARED';
-  document.getElementById('v-sub').textContent=name+' · '+ms+' analysis time';
-  document.getElementById('v-conf').textContent=conf;
-  document.getElementById('v-chips').innerHTML=defects.map(d=>'<span class="defect-chip">'+d+'</span>').join('');
-  const risk=fail?(parseFloat(crs)>150?'HIGH':'MEDIUM'):'LOW';
-  document.getElementById('v-audit').innerHTML='<span class="ak">inspection_id&nbsp;&nbsp;</span><span class="av">INS-'+uid()+'</span>\n<span class="ak">timestamp&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">'+ts()+'</span>\n<span class="ak">model&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">yolov8s_defect_v3.pt</span>\n<span class="ak">agent_steps&nbsp;&nbsp;&nbsp;</span><span class="av">5 (claude-sonnet-4-6)</span>\n<span class="ak">verdict&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'+(fail?'<span class="afail">FAIL</span>':'<span class="apass">PASS</span>')+'\n<span class="ak">confidence&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">'+conf+'</span>\n<span class="ak">defects&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">'+(defects.length?defects.join(', '):'none')+'</span>\n<span class="ak">crs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="'+(fail?'afail':'apass')+'">'+crs+' ('+risk+')</span>\n<span class="ak">regulation&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="av">21 CFR Part 820 / QMSR §820.45</span>';
-  document.getElementById('ui-result').style.display='block';
-}
-function resetDemo(){
-  document.getElementById('ui-result').style.display='none';
-  document.getElementById('ui-idle').style.display='block';
-  document.getElementById('file-in').value='';
-}
-
+/* ───────── HERO SCENE ─────────
+   One subject (a needle holder), drawn as stippled steel.
+   Depth: far = inspection grid, mid = lit inspection plate, close = the instrument + foreground dust.
+   One light: overhead lamp at top-left. Scroll drives the scan. */
 (function(){
-  const canvas=document.getElementById('disco-canvas');
-  if(!canvas)return;
-  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
-  const TILE=14,GAP=2,STEP=TILE+GAP,STATUS_H=48,GRID_H=H-STATUS_H;
-  const COLS=Math.floor(W/STEP),ROWS=Math.floor(GRID_H/STEP);
-  const OFF_X=(W-COLS*STEP)/2,OFF_Y=(GRID_H-ROWS*STEP)/2;
-  const base=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>0.15+Math.random()*0.45));
-  const STATE=Array.from({length:ROWS},()=>Array(COLS).fill('neutral'));
-  let defectCount=0;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const roll=Math.random();if(roll<0.05){STATE[r][c]='defect';defectCount++;}else if(roll<0.17)STATE[r][c]='clear';}
-  const detectedLabels=['CORROSION','SURFACE CRACK','SCRATCH','POROSITY'].sort(()=>Math.random()-0.5).slice(0,Math.min(defectCount,2));
-  const PHASE_DUR=[1.0,3.5,2.2,1.0],TOTAL=PHASE_DUR.reduce((a,b)=>a+b,0);
-  const revealed=Array.from({length:ROWS},()=>Array(COLS).fill(0));
-  function eOut(t){return 1-Math.pow(1-t,3);}
-  function lrp(a,b,t){return a+(b-a)*t;}
-  function tileColor(r,c,rP,ph){
-    const b=base[r][c],st=STATE[r][c],rv=Math.min(1,rP),cv=Math.floor(b*160+40),ch={r:cv,g:cv,b:cv+6};
-    if(ph<1||rv<0.001)return ch;
-    if(st==='defect'){const g=eOut(rv);return{r:Math.floor(lrp(ch.r,220,g)),g:Math.floor(lrp(ch.g,35,g)),b:Math.floor(lrp(ch.b,35,g))};}
-    if(st==='clear'){const g=eOut(rv)*0.5;return{r:Math.floor(lrp(ch.r,ch.r-8,g)),g:Math.floor(lrp(ch.g,ch.g+40,g)),b:Math.floor(lrp(ch.b,ch.b+12,g))};}
-    return ch;
+  const cv=document.getElementById('scene'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const stamp=document.getElementById('stamp');
+  const rows=[...stamp.querySelectorAll('.stamp-row')];
+  const hint=document.getElementById('hint-bar');
+  const hero=document.querySelector('.hero');
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,DPR,pts=[],far=[],dust=[],layout;
+  const SW=1000,SH=440; // shape space
+  const DEF={x:505,y:220,r:36}; // corrosion at the box joint
+
+  function shape(o){
+    o.lineCap='round';o.lineJoin='round';o.strokeStyle='#fff';o.fillStyle='#fff';
+    // finger rings
+    o.lineWidth=17;
+    o.beginPath();o.ellipse(105,118,52,46,-.15,0,Math.PI*2);o.stroke();
+    o.beginPath();o.ellipse(105,322,52,46,.15,0,Math.PI*2);o.stroke();
+    // shanks
+    o.lineWidth=19;
+    o.beginPath();o.moveTo(150,140);o.quadraticCurveTo(320,175,480,212);o.stroke();
+    o.beginPath();o.moveTo(150,300);o.quadraticCurveTo(320,265,480,228);o.stroke();
+    // ratchet
+    o.lineWidth=6;
+    for(let i=0;i<5;i++){const x=200+i*12;o.beginPath();o.moveTo(x,160+i*3);o.lineTo(x+4,175+i*3);o.stroke();o.beginPath();o.moveTo(x,280-i*3);o.lineTo(x+4,265-i*3);o.stroke();}
+    // box joint
+    o.beginPath();o.roundRect?o.roundRect(470,190,74,60,10):o.rect(470,190,74,60);o.fill();
+    // jaws (tapered)
+    o.beginPath();o.moveTo(540,203);o.lineTo(930,214);o.quadraticCurveTo(952,220,930,226);o.lineTo(540,238);o.closePath();o.fill();
   }
-  function drawSt(ph,sf){
-    const y0=GRID_H;ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,y0,W,STATUS_H);
-    ctx.fillStyle='rgba(200,200,200,0.08)';ctx.fillRect(0,y0,W,1);
-    ctx.font='500 9px "DM Mono",monospace';ctx.textBaseline='middle';const mid=y0+STATUS_H/2-6;
-    if(ph===0){ctx.fillStyle='rgba(180,180,180,0.3)';ctx.fillText('◈  DAMIAN  ·  AWAITING INPUT',16,mid);}
-    else if(ph===1){ctx.fillStyle='#C9963E';ctx.fillText('◈  SCANNING  ·  '+Math.floor(sf*100)+'%',16,mid);const by=y0+STATUS_H-10;ctx.fillStyle='rgba(200,200,200,0.08)';ctx.fillRect(0,by,W,3);ctx.fillStyle='rgba(201,150,62,0.7)';ctx.fillRect(0,by,W*sf,3);}
-    else if(ph===2){if(defectCount>0){ctx.fillStyle='#E05555';ctx.fillText('✕  '+defectCount+' DEFECT'+(defectCount>1?'S':'')+' DETECTED  ·  '+detectedLabels.join('  ·  '),16,mid);}else{ctx.fillStyle='#4CAF82';ctx.fillText('✓  INSTRUMENT CLEARED  ·  NO DEFECTS DETECTED',16,mid);}const by=y0+STATUS_H-10;ctx.fillStyle=defectCount>0?'rgba(224,85,85,0.5)':'rgba(76,175,130,0.5)';ctx.fillRect(0,by,W,3);}
-    else{ctx.fillStyle='rgba(180,180,180,0.15)';ctx.fillText('◈  REINITIALIZING',16,mid);}
-    ctx.fillStyle='rgba(160,160,160,0.25)';ctx.textAlign='right';ctx.fillText('YOLOV8S + CLAUDE SONNET 4',W-16,mid);ctx.textAlign='left';
+
+  function build(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+    const mobile=W<760;
+    // layout: instrument sits lower-right on desktop, lower-center on mobile
+    const s=mobile?Math.min(W*0.92/SW,0.55):Math.min(W*0.46/SW,H*0.55/SH,0.9);
+    const cx=mobile?W*0.5:W-SW*s/2-W*0.03, cy=mobile?H*0.74:H*0.64;
+    layout={s,ox:cx-SW*s/2,oy:cy-SH*s/2,cx,cy,mobile};
+    // sample shape
+    const off=document.createElement('canvas');off.width=SW;off.height=SH;
+    const o=off.getContext('2d');shape(o);
+    const data=o.getImageData(0,0,SW,SH).data;
+    const a=(x,y)=>(x<0||y<0||x>=SW||y>=SH)?0:data[(y*SW+x)*4+3];
+    pts=[];
+    const step=mobile?4.2:3.3;
+    for(let y=0;y<SH;y+=step)for(let x=0;x<SW;x+=step){
+      const jx=Math.round(x+Math.random()*step),jy=Math.round(y+Math.random()*step);
+      if(a(jx,jy)<128) continue;
+      // lighting from top-left: lit edge if empty toward the lamp, shadow edge if empty away
+      const lit=a(jx-6,jy-6)<128, shade=a(jx+6,jy+6)<128;
+      const dist=Math.hypot(jx-DEF.x,jy-DEF.y);
+      const def=dist<DEF.r && Math.random()<0.85;
+      let b=0.6+0.3*(1-jx/SW); // gentle falloff away from the lamp
+      if(lit) b=1; if(shade) b*=0.4;
+      pts.push({x:jx,y:jy,b,def,ph:Math.random()*6.28,sz:Math.random()<.08?1.6:1});
+    }
+    // far layer: inspection grid of points
+    far=[];const g=mobile?26:34;
+    for(let y=g/2;y<H;y+=g)for(let x=g/2;x<W;x+=g) far.push({x,y});
+    // close layer: soft dust bokeh
+    dust=[];for(let i=0;i<(mobile?10:18);i++) dust.push({x:Math.random()*W,y:Math.random()*H,r:6+Math.random()*26,a:.02+Math.random()*.05,v:.1+Math.random()*.25});
   }
-  let startT=null;
-  function draw(ts){
-    if(!startT)startT=ts;
-    const el=((ts-startT)/1000)%TOTAL;
-    let pt=el,ph=0,ac=0;
-    for(let i=0;i<PHASE_DUR.length;i++){if(pt<ac+PHASE_DUR[i]){ph=i;pt-=ac;break;}ac+=PHASE_DUR[i];}
-    const pf=pt/PHASE_DUR[ph],sx=ph===1?pf*W:(ph>=2?W:0),sf=sx/W;
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const tx=OFF_X+c*STEP+TILE/2;if(ph===1&&sx>tx){revealed[r][c]=Math.min(1,(sx-tx)/(STEP*2));}else if(ph===0||ph===3){revealed[r][c]=Math.max(0,revealed[r][c]-eOut(pf)*0.08);}}
-    ctx.fillStyle='#090909';ctx.fillRect(0,0,W,H);
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=OFF_X+c*STEP,y=OFF_Y+r*STEP,col=tileColor(r,c,revealed[r][c],ph);ctx.fillStyle='rgb('+col.r+','+col.g+','+col.b+')';ctx.fillRect(x,y,TILE,TILE);}
-    if(ph===1&&sx>0&&sx<W){const grd=ctx.createLinearGradient(sx-32,0,sx+32,0);grd.addColorStop(0,'rgba(200,220,255,0)');grd.addColorStop(0.5,'rgba(220,235,255,0.18)');grd.addColorStop(1,'rgba(200,220,255,0)');ctx.fillStyle=grd;ctx.fillRect(sx-32,0,64,GRID_H);ctx.fillStyle='rgba(230,240,255,0.7)';ctx.fillRect(sx-1,0,2,GRID_H);}
-    if(ph===2){const pulse=0.5+0.5*Math.sin(ts/280);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(STATE[r][c]==='defect'){const x=OFF_X+c*STEP,y=OFF_Y+r*STEP,grd=ctx.createRadialGradient(x+TILE/2,y+TILE/2,0,x+TILE/2,y+TILE/2,TILE*1.5);grd.addColorStop(0,'rgba(224,85,85,'+(0.3*pulse)+')');grd.addColorStop(1,'rgba(224,85,85,0)');ctx.fillStyle=grd;ctx.fillRect(x-TILE,y-TILE,TILE*4,TILE*4);}}}
-    drawSt(ph,sf);
-    requestAnimationFrame(draw);
+
+  let prog=0,target=0,t0=performance.now();
+  function readScroll(){
+    const r=hero.getBoundingClientRect();
+    const total=hero.offsetHeight-window.innerHeight;
+    target=Math.max(0,Math.min(1,-r.top/total));
   }
-  requestAnimationFrame(draw);
+
+  function frame(now){
+    const t=(now-t0)/1000;
+    prog+= (target-prog)*0.12;
+    if(reduce) prog=target>0.02?1:prog;
+    const {s,ox,oy,cx,cy,mobile}=layout;
+    ctx.clearRect(0,0,W,H);
+
+    // FAR: grid dots, lit by the lamp, slight parallax
+    const par=prog*40;
+    for(const p of far){
+      const d=Math.hypot(p.x-W*0.12,p.y-(-H*0.1))/Math.hypot(W,H);
+      const al=Math.max(0,0.16-d*0.14);
+      if(al<0.01) continue;
+      ctx.fillStyle=`rgba(200,214,229,${al})`;
+      ctx.fillRect(p.x,p.y-par,1,1);
+    }
+
+    // MID: the inspection plate the instrument rests on
+    const pw=SW*s*0.62, ph=SH*s*0.36;
+    const py=cy+SH*s*0.22;
+    // plate glow (lamp from top-left lands on the plate)
+    let grd=ctx.createRadialGradient(cx-pw*0.35,py-ph*0.6,0,cx,py,pw*1.1);
+    grd.addColorStop(0,'rgba(200,214,229,0.10)');grd.addColorStop(1,'rgba(200,214,229,0)');
+    ctx.fillStyle=grd;ctx.beginPath();ctx.ellipse(cx,py,pw*1.1,ph*1.1,0,0,Math.PI*2);ctx.fill();
+    // plate rings
+    ctx.lineWidth=1;
+    for(let i=0;i<4;i++){
+      ctx.strokeStyle=`rgba(200,214,229,${0.12-i*0.025})`;
+      ctx.beginPath();ctx.ellipse(cx,py,pw*(1-i*0.18),ph*(1-i*0.18),0,0,Math.PI*2);ctx.stroke();
+    }
+    // tick marks on outer ring
+    for(let i=0;i<72;i++){
+      const an=i/72*Math.PI*2, r1=1, r2=i%6===0?1.06:1.03;
+      ctx.strokeStyle=`rgba(200,214,229,${i%6===0?0.22:0.1})`;
+      ctx.beginPath();ctx.moveTo(cx+Math.cos(an)*pw*r1,py+Math.sin(an)*ph*r1);ctx.lineTo(cx+Math.cos(an)*pw*r2,py+Math.sin(an)*ph*r2);ctx.stroke();
+    }
+    // contact shadow: cast down-right, away from the lamp
+    grd=ctx.createRadialGradient(cx+18*s,py-ph*0.15,0,cx+18*s,py-ph*0.15,pw*0.8);
+    grd.addColorStop(0,'rgba(0,0,0,0.55)');grd.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grd;ctx.beginPath();ctx.ellipse(cx+18*s,py-ph*0.15,pw*0.8,ph*0.45,0,0,Math.PI*2);ctx.fill();
+
+    // CLOSE: instrument stipple
+    const scanP=Math.min(1,prog/0.55);              // scan sweeps during first 55% of scroll
+    const scanX=-40+scanP*(SW+80);
+    const lift=Math.sin(t*0.8)*2;                    // faint float
+    for(const p of pts){
+      const X=ox+p.x*s, Y=oy+p.y*s+lift;
+      const scanned=p.x<scanX;
+      const near=Math.max(0,1-Math.abs(p.x-scanX)/40);
+      let r=213,g=222,b=231,al=p.b*(0.82+0.18*Math.sin(t*1.6+p.ph));
+      if(scanned && p.def){r=255;g=74;b=54;al=Math.max(al,0.9);}
+      if(near>0){al=Math.min(1,al+near*0.8);}
+      ctx.fillStyle=`rgba(${r},${g},${b},${al})`;
+      const z=(p.sz)*(mobile?1.4:1.8)*(near>0?1+near*0.6:1);
+      ctx.fillRect(X,Y,z,z);
+    }
+    // scan beam
+    if(scanP>0 && scanP<1){
+      const bx=ox+scanX*s;
+      grd=ctx.createLinearGradient(bx-60,0,bx+6,0);
+      grd.addColorStop(0,'rgba(213,222,231,0)');grd.addColorStop(1,'rgba(213,222,231,0.10)');
+      ctx.fillStyle=grd;ctx.fillRect(bx-60,oy-40*s,66,SH*s+80*s);
+      ctx.fillStyle='rgba(235,242,248,0.85)';ctx.fillRect(bx,oy-40*s,1,SH*s+80*s);
+      ctx.font='500 10px "Martian Mono",monospace';ctx.fillStyle='rgba(213,222,231,0.7)';
+      ctx.fillText('SCAN '+String(Math.round(scanP*100)).padStart(3,'0')+'%',bx+8,oy-28*s);
+    }
+    // detection box once the beam passes the defect
+    const found=scanX>DEF.x+DEF.r;
+    if(found){
+      const k=Math.min(1,(scanX-(DEF.x+DEF.r))/60);
+      const bx=ox+(DEF.x-DEF.r-10)*s, by=oy+(DEF.y-DEF.r-10)*s+lift, bw=(DEF.r*2+20)*s, bh=(DEF.r*2+20)*s;
+      ctx.strokeStyle=`rgba(255,74,54,${k})`;ctx.lineWidth=1.5;
+      const c=10*Math.max(s,.6);
+      ctx.beginPath();
+      ctx.moveTo(bx,by+c);ctx.lineTo(bx,by);ctx.lineTo(bx+c,by);
+      ctx.moveTo(bx+bw-c,by);ctx.lineTo(bx+bw,by);ctx.lineTo(bx+bw,by+c);
+      ctx.moveTo(bx+bw,by+bh-c);ctx.lineTo(bx+bw,by+bh);ctx.lineTo(bx+bw-c,by+bh);
+      ctx.moveTo(bx+c,by+bh);ctx.lineTo(bx,by+bh);ctx.lineTo(bx,by+bh-c);
+      ctx.stroke();
+      // label
+      const lbl='CORROSION · BOX JOINT';
+      ctx.font='600 10px "Martian Mono",monospace';
+      const lw=ctx.measureText(lbl).width+12;
+      ctx.fillStyle=`rgba(255,74,54,${k})`;ctx.fillRect(bx,by-22,lw,18);
+      ctx.fillStyle=`rgba(7,9,12,${k})`;ctx.fillText(lbl,bx+6,by-9);
+    }
+
+    // CLOSE-CLOSE: drifting dust, fastest parallax
+    for(const d of dust){
+      const y=((d.y - prog*260*d.v - t*6*d.v)%(H+60)+H+60)%(H+60)-30;
+      grd=ctx.createRadialGradient(d.x,y,0,d.x,y,d.r);
+      grd.addColorStop(0,`rgba(213,222,231,${d.a})`);grd.addColorStop(1,'rgba(213,222,231,0)');
+      ctx.fillStyle=grd;ctx.beginPath();ctx.arc(d.x,y,d.r,0,Math.PI*2);ctx.fill();
+    }
+
+    // stamp types in during the back half of the scroll
+    const sp=(prog-0.58)/0.32;
+    stamp.classList.toggle('on',sp>0);
+    hero.classList.toggle('stamped',sp>0);
+    rows.forEach((row,i)=>row.classList.toggle('show',sp>(i+1)/(rows.length+1)));
+    hint.style.width=(prog*100)+'%';
+
+    requestAnimationFrame(frame);
+  }
+  build();readScroll();
+  window.addEventListener('resize',()=>{build();readScroll();});
+  window.addEventListener('scroll',readScroll,{passive:true});
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(frame));
 })();
 
+/* nav */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>40),{passive:true});
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -10% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* pipeline: scroll fills the rail and advances the counter */
+(function(){
+  const wrap=document.getElementById('pipe-steps');if(!wrap)return;
+  const steps=[...wrap.querySelectorAll('.step')];
+  const fill=document.getElementById('rail-fill'),num=document.getElementById('pipe-num'),nm=document.getElementById('pipe-name');
+  function upd(){
+    const mid=window.innerHeight*0.5;
+    const r=wrap.getBoundingClientRect();
+    const p=Math.max(0,Math.min(1,(mid-r.top)/r.height));
+    fill.style.height=(p*100)+'%';
+    let act=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<mid)act=i;});
+    steps.forEach((s,i)=>s.classList.toggle('active',i===act));
+    num.textContent=steps[act].dataset.n;nm.textContent=steps[act].dataset.name;
+  }
+  window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
+})();
+
+/* ───────── ROI SIMULATOR (data + math unchanged) ───────── */
+const ROI_COMPANIES = [
+  {ticker:'IART', name:'Integra LifeSciences', revenue:1610.5, cogs:718.0, note:'Subject to 2023 FDA Consent Decree — manufacturing quality deficiencies at Plainsboro, NJ facility', fdaBadge:'⚠ 2023 FDA CONSENT DECREE', source:'IART FY2024 10-K, SEC EDGAR. Revenue confirmed; COGS derived from Q1–Q3 10-Q filings + Q4 estimate.'},
+  {ticker:'ITGR', name:'Integer Holdings', revenue:1716.6, cogs:1257.6, note:'Pure-play medical device contract manufacturer; quality system is the core competitive differentiator for all customers', fdaBadge:null, source:'ITGR FY2024 10-K, SEC EDGAR. Revenue and COGS confirmed from Feb 20, 2025 earnings release.'},
+  {ticker:'SYK', name:'Stryker Corporation', revenue:22597.0, cogs:8155.0, note:'Global surgical instrument and orthopaedic technology leader; MedSurg & Neurotechnology segment drives instrument manufacturing', fdaBadge:null, source:'SYK FY2024 10-K, SEC EDGAR. Revenue ~$22.6B; COGS $8.155B per MacroTrends / SEC EDGAR (9.61% YoY increase).'},
+  {ticker:'BDX', name:'Becton Dickinson', revenue:20178.0, cogs:11053.0, note:"One of the world's largest medical technology companies; MedSurg segment includes surgical instruments at scale", fdaBadge:null, source:'BDX FY2024 10-K, SEC EDGAR (filed Nov 27, 2024). FY ended Sep 30, 2024. Both figures confirmed.'},
+  {ticker:'MDT', name:'Medtronic', revenue:32364.0, cogs:11216.0, note:'Largest medical device company globally by revenue; Surgical Innovations segment produces instruments across 150+ countries', fdaBadge:null, source:'MDT FY2024 10-K, SEC EDGAR (FY ended Apr 26, 2024). COGS excludes intangible asset amortization.'},
+  {ticker:'ICUI', name:'ICU Medical', revenue:2382.0, cogs:1545.0, note:'Critical care and infusion therapy instruments; high-volume sterile manufacturing with tight dimensional tolerances', fdaBadge:null, source:'ICUI FY2024 10-K, SEC EDGAR. Revenue confirmed ($2.38B); COGS estimated from quarterly 8-K filings.'},
+  {ticker:'MMSI', name:'Merit Medical Systems', revenue:1356.5, cogs:713.2, note:'Interventional cardiovascular and endoscopy instruments; 40,000+ SKUs requiring precision quality control across multiple facilities', fdaBadge:null, source:'MMSI FY2024 10-K, SEC EDGAR. Both figures confirmed from Feb 25, 2025 earnings release.'},
+  {ticker:'ANGO', name:'AngioDynamics', revenue:303.9, cogs:149.2, note:'Vascular access and oncology devices; fiscal year ends May 31 — FY2024 covers Jun 2023 through May 2024', fdaBadge:null, source:'ANGO FY2024 10-K, SEC EDGAR (FY ended May 31, 2024). Both figures confirmed.'},
+  {ticker:'LMAT', name:'LeMaitre Vascular', revenue:222.0, cogs:70.3, note:'Pure-play peripheral vascular surgical instruments; 68%+ gross margin reflects premium precision manufacturing', fdaBadge:null, source:'LMAT FY2024 10-K, SEC EDGAR. Revenue from full-year guidance $220–221M midpoint; COGS at 31.7% (1 − 68.3% gross margin).'},
+  {ticker:'ATEC', name:'Alphatec Holdings', revenue:611.6, cogs:182.0, note:'Spine surgery instruments; 27% YoY revenue growth creating rapid manufacturing scale-up pressure on QC systems', fdaBadge:null, source:'ATEC FY2024 10-K, SEC EDGAR. Revenue confirmed; COGS estimated from 9-month filing ($132.1M) + Q4 run-rate.'}
+];
+let roiSelectedCompany=null;
+function roiFmt(v){if(v>=1000)return '$'+(v/1000).toFixed(1)+'B';if(v>=100)return '$'+Math.round(v)+'M';return '$'+v.toFixed(1)+'M';}
+function calcROI(c){
+  const qcCost=c.revenue*0.025, inspLab=qcCost*0.40, visInsp=inspLab*0.60;
+  const labY1=visInsp*0.20, labY2=visInsp*0.35, labY3=visInsp*0.50;
+  const recBase=(c.cogs/500)*3.2;
+  const recY1=recBase*0.15, recY2=recBase*0.25, recY3=recBase*0.35;
+  return {qcCost,inspLab,visInsp,labY1,labY2,labY3,recY1,recY2,recY3,totY1:labY1+recY1,totY2:labY2+recY2,totY3:labY3+recY3};
+}
+function roiAnimate(el,target){
+  const d=900,st=performance.now();
+  (function step(now){const t=Math.min((now-st)/d,1),v=target*(1-Math.pow(1-t,3));el.textContent=target>=1000?'$'+(v/1000).toFixed(1)+'B':roiFmt(v);if(t<1)requestAnimationFrame(step);})(st);
+}
+function selectROICompany(tk){
+  roiSelectedCompany=ROI_COMPANIES.find(c=>c.ticker===tk);
+  document.querySelectorAll('.roi-pill').forEach(p=>p.classList.toggle('active',p.dataset.ticker===tk));
+  document.getElementById('roi-profile').classList.add('visible');
+  document.getElementById('roi-ticker').textContent=roiSelectedCompany.ticker;
+  document.getElementById('roi-company-name').textContent=roiSelectedCompany.name;
+  const badge=document.getElementById('roi-fda-badge');
+  if(roiSelectedCompany.fdaBadge){badge.textContent=roiSelectedCompany.fdaBadge;badge.style.display='block';}else badge.style.display='none';
+  const r=calcROI(roiSelectedCompany);
+  roiAnimate(document.getElementById('roi-revenue'),roiSelectedCompany.revenue);
+  roiAnimate(document.getElementById('roi-cogs'),roiSelectedCompany.cogs);
+  roiAnimate(document.getElementById('roi-qc-cost'),r.qcCost);
+  roiAnimate(document.getElementById('roi-insp-labor'),r.inspLab);
+  roiAnimate(document.getElementById('roi-y1-total'),r.totY1);
+  roiAnimate(document.getElementById('roi-y2-total'),r.totY2);
+  roiAnimate(document.getElementById('roi-y3-total'),r.totY3);
+  [['y1',r.labY1,r.recY1],['y2',r.labY2,r.recY2],['y3',r.labY3,r.recY3]].forEach(([y,l,rc])=>{
+    document.getElementById('roi-'+y+'-breakdown').innerHTML='Labor reduction: '+roiFmt(l)+'<br>Recall avoidance: '+roiFmt(rc);
+  });
+  document.getElementById('roi-qc-note').textContent=roiSelectedCompany.note;
+  document.getElementById('roi-source-cite').textContent='Source: '+roiSelectedCompany.source;
+  document.getElementById('roi-analysis-output').classList.remove('visible');
+  document.getElementById('roi-analysis-text').textContent='';
+  document.getElementById('roi-analysis-btn').disabled=false;
+  document.getElementById('roi-btn-icon').className='';
+  document.getElementById('roi-btn-text').textContent='Generate strategic analysis';
+}
+function toggleROIAssumptions(){document.getElementById('roi-toggle-btn').classList.toggle('open');document.getElementById('roi-assumptions-body').classList.toggle('open');}
+async function generateROIAnalysis(){
+  if(!roiSelectedCompany)return;
+  const btn=document.getElementById('roi-analysis-btn');
+  btn.disabled=true;document.getElementById('roi-btn-icon').className='roi-spin';document.getElementById('roi-btn-text').textContent='Analyzing…';
+  const r=calcROI(roiSelectedCompany);
+  try{
+    const resp=await fetch('https://cosmas-damian.duckdns.org/api/roi-analysis',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({company:roiSelectedCompany.name,ticker:roiSelectedCompany.ticker,revenue:roiSelectedCompany.revenue,cogs:roiSelectedCompany.cogs,qcCost:r.qcCost,inspectionLabor:r.inspLab,totalY1:r.totY1,totalY2:r.totY2,totalY3:r.totY3,fdaEvent:roiSelectedCompany.fdaBadge||null})});
+    if(!resp.ok)throw new Error('API error '+resp.status);
+    const data=await resp.json();
+    document.getElementById('roi-analysis-text').textContent=data.analysis||data.message||'No analysis returned.';
+    document.getElementById('roi-btn-text').textContent='Regenerate analysis';
+  }catch(err){
+    document.getElementById('roi-analysis-text').textContent='Strategic analysis is temporarily unavailable (the DAMIAN app may be asleep).\n\nThe financial model above is still based on FY2024 10-K data. Visit cosmas-damian.duckdns.org to see the full inspection pipeline.';
+    document.getElementById('roi-btn-text').textContent='Retry analysis';
+  }
+  document.getElementById('roi-analysis-output').classList.add('visible');
+  btn.disabled=false;document.getElementById('roi-btn-icon').className='';
+}
+(function(){
+  const grid=document.getElementById('roi-company-grid');if(!grid)return;
+  ROI_COMPANIES.forEach(c=>{const p=document.createElement('button');p.className='roi-pill';p.dataset.ticker=c.ticker;p.addEventListener('click',()=>selectROICompany(c.ticker));p.innerHTML='<div class="roi-pill-ticker">'+c.ticker+'</div><div class="roi-pill-name">'+c.name+'</div>';grid.appendChild(p);});
+  selectROICompany('IART');
+})();
+
+/* form (Formspree handles real submission) */
 function handleForm(e){
-  const action=e.target.action;
-  if(action&&action.includes('formspree.io/f/'))return;
+  const a=e.target.action;if(a&&a.includes('formspree.io/f/'))return;
   e.preventDefault();
-  const btn=document.getElementById('form-btn');
-  btn.disabled=true;btn.textContent='Sending...';
-  setTimeout(()=>{document.getElementById('form-wrap').innerHTML='<div class="form-ok"><strong>Request received.</strong><br><br>We\'ll be in contact within one business day.<br><br>Reach us at <a href="mailto:vincentdr@cua.edu">vincentdr@cua.edu</a></div>';},1200);
+  const b=document.getElementById('form-btn');b.disabled=true;b.textContent='Sending…';
+  setTimeout(()=>{document.getElementById('form-wrap').innerHTML='<div class="form-ok"><strong>Request received.</strong><br><br>We\'ll be in touch within one business day: <a href="mailto:vincentdr@cua.edu">vincentdr@cua.edu</a></div>';},1000);
 }
 </script>
 </body>
